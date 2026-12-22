@@ -1,56 +1,49 @@
-# AI handoff and current project state
+# AI handoff context
 
-Last updated: 2026-12-22
+Last updated: 2026-12-21
 
 ## Goal
 
-Build Krikbuzz Live for the India AI Open Round 2 full-stack brief. The product is a mobile-first live cricket match centre with a continuously simulated `demo` match, accurate ball/score state, reconnect replay, predictions and leaderboard, realtime chat, and grounded AI commentary/Q&A/moderation.
+Build Krikbuzz Live for the India AI Open Round 2 full-stack brief. This is a solo build. The participant must understand the code and explain structure, failures/fixes, and where AI helped in a one-attempt, 15–20 minute walkthrough. AI coding tools are allowed. Keep changes explainable and commits attributable to the participant.
 
-## Participant and constraints
+## Required product
 
-- Solo participant; JavaScript is the participant's known language.
-- AI coding tools are allowed by the brief; the participant must explain where and why AI helped, architecture, and debugging during a one-attempt 15–20 minute walkthrough.
-- Keep implementation understandable and explain each completed sprint before moving on.
-- Competition submission expects a public repository created after the brief unlock, a live URL, a README, an architecture document, and a three-line project description.
-- Never commit secrets. External credentials/URLs are requested only when a sprint needs them.
+Mobile-first live cricket centre with fan/admin auth; simulated always-live `demo` match; correct score; persisted, sequenced ball feed; WebSocket fan-out within one second; ordered replay after reconnect using `since=<seq>`; over predictions and leaderboard; real-time rate-limited chat with AI moderation; one-line AI commentary per ball from ball data only; match Q&A grounded in stored data and refusal when data cannot answer; loading/empty/error/accessibility basics.
 
-## Intended stack
+## Locked stack direction
 
-- Client: React + Vite, JavaScript.
-- Server: Node.js + Express + Socket.IO. One process will host the exact REST contract, WebSocket hub, and demo simulator for the first deployment.
-- Persistence: PostgreSQL; ball events have monotonically increasing per-match `seq` values and are durable before fan-out.
-- AI: server-only provider adapter, starting with Gemini if credentials are provided. Keep provider-neutral request/response contracts so Claude can be added/swapped without changing product routes/UI. Use structured match-stat lookups, not vector RAG, for match Q&A.
-- Initial scaling: one backend instance for the 50-client evaluation. Multi-instance Redis pub/sub is an optional later sprint, after the single-instance core is tested.
+- Frontend: React, Vite, JavaScript.
+- Backend: Node.js, Express, Socket.IO, JavaScript.
+- Database: PostgreSQL.
+- AI: provider adapter selected through configuration, initially Gemini; later Claude must be pluggable without rewriting app features. Keep provider keys server-side. No vector database/RAG is planned: match facts are structured SQL data. Retrieve exact stats first, then use the model for grounded phrasing/intent as needed.
+- Deployment target direction: persistent Node backend on Render and static frontend on Vercel; confirm hosting and database plan fit before production setup. One backend instance first; Redis pub/sub only for G1 multi-instance scale.
 
-## Current status
+## Repo state
 
-- Sprint 0 in progress: clean Vite React JavaScript scaffold created and npm dependencies installed.
-- No product/API features implemented yet.
-- Intended working directory: `/Users/sajal/Study/Projects/Krikbuzz`.
-- GitHub remote has not yet been configured; participant is creating a blank public repo.
-- Commands currently available from scaffold: `npm run lint`, `npm run build`.
+- User supplied repo: `https://github.com/Sajal234/Krikbuzz-Live-a-live-cricket-match-centre-with-AI.git`.
+- Local path: `/Users/sajal/Study/Projects/Krikbuzz`.
+- Started from empty directory. Vite React JavaScript scaffold exists; Express health API and config validation are in place.
+- `origin` points to the user-supplied GitHub repository. Bootstrap commit exists locally; sprint 1 changes are currently uncommitted.
+- `.env.example` contains placeholders only. No database or AI credentials have been configured.
+- Current checks: `npm test` (4 passed), `npm run lint` (passed), `npm run build` (passed).
 
-## Required behavior from brief
+## Work protocol
 
-- `GET /api/health` -> `{ "status": "ok" }`.
-- Signup/login with bearer token; server-enforced fan/admin roles.
-- `GET /api/matches`; `GET /api/matches/:id/balls?since=<seq>` -> `{ "balls": [...] }`.
-- WebSocket `/ws?matchId=<id>&since=<seq>`; ball events contain `type: "ball"` and increasing integer `seq`. On reconnect, replay every missed ball in order before live balls.
-- `POST /api/matches/:id/predictions` with `{innings, over, bucket}`; buckets `0-5`, `6-10`, `11+`; one per fan/over, locks when over starts; score 10 exact, 3 adjacent; expose leaderboard.
-- Realtime match chat with 5 messages per 10 seconds and AI moderation; blocked abuse returns HTTP 422.
-- `POST /api/matches/:id/ask` with `{question}`; answers grounded in stored match data, refuses unavailable stats.
-- Admin-only `POST /api/matches/:id/simulate`.
-- Demo simulator: at least one ball every 3 seconds, loops forever.
-- Scoreboard: runs, wickets, overs counted by legal deliveries only, run rate.
-- AI commentary: one line per ball using ball data only; must not block live feed.
-- Responsive UI, loading/empty/error states, keyboard/screen-reader basics.
+1. Work in short sprints. Before each sprint, state its goal and acceptance checks.
+2. Implement only that slice, explain the code, and add unit/integration/regression tests for it.
+3. Run lint, relevant tests, and production build; inspect all results.
+4. Update this file and `docs/SPRINTS.md`; create a focused commit after a passing phase.
+5. Push completed commits to the supplied repository when authentication is available.
+6. Ask the user only when a real external value/action is needed (database URL, model key, hosting account action, etc.). Never print or commit secrets.
 
-## Checks and delivery discipline
+## Decisions to preserve
 
-Each sprint must have a test gate: unit tests for domain logic, integration/API tests, contract tests for exact routes/events, regression suite, and browser end-to-end smoke coverage for key flows once the app is running. Run relevant checks after each phase, record actual results, then make a descriptive commit. Push each completed phase when a remote is set.
+- The ball feed must not wait for AI. Persist and broadcast ball first; generate commentary asynchronously and broadcast it as a separate message.
+- Store balls durably with monotonically increasing sequence numbers. On reconnect, query missed balls from storage before resuming live updates.
+- In-memory fan-out is acceptable for one instance. Multi-instance fan-out requires shared pub/sub and one simulator producer.
+- Q&A numbers must come from database results. Structured model output validates shape, not factual correctness; validate/limit answers and refuse unsupported questions.
+- First bonus candidate after mandatory features: a narrow offline cached scorecard. G2 innings summary is also a low-complexity good-to-have. Avoid G1 until core behavior is stable.
 
-## Next actions
+## Current next action
 
-1. Complete Sprint 0 docs, repository initialization, lint/build check, first commit.
-2. Add public Git remote when participant supplies it, then push.
-3. Sprint 1: server skeleton, env validation, database connection/schema migration, health endpoint and API contract tests.
+Commit and push sprint 1 after syncing the sprint log. Then build PostgreSQL persistence and auth endpoints with tests.

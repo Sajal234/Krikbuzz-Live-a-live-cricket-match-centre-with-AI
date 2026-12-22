@@ -1,17 +1,17 @@
 # Architecture decisions
 
-## 2026-12-22 — JavaScript stack for a solo build
+## 2026-12-21: JavaScript stack
 
-Use React/Vite on the client and Node/Express/Socket.IO on the server. The participant already knows JavaScript; a shared language reduces context switching and supports a persistent process for the simulator and WebSockets.
+Use React/Vite and Node/Express/Socket.IO in JavaScript because the participant already knows JavaScript and must explain the code. Avoid introducing TypeScript or a large framework during the short contest window.
 
-## 2026-12-22 — PostgreSQL as the source of truth
+## 2026-12-21: SQL-grounded match Q&A
 
-Persist ball events and sequence numbers so reconnect replay works after process restarts. Do not rely on in-memory arrays for match history or authoritative scores.
+Use PostgreSQL queries for structured score/player facts rather than document RAG or a vector database. Let the configured LLM understand/phrase supported answers; refuse when the DB cannot supply the requested fact. This is simpler, more accurate, and easier to explain for match statistics.
 
-## 2026-12-22 — Provider-neutral AI boundary
+## 2026-12-21: Provider-neutral AI
 
-Routes call an application AI service interface. Vendor adapters own SDK calls, prompts, schemas, and response normalization. Keep the model, API key, and endpoint configurable on the server; use one provider first and add another only when needed.
+Place Gemini and Claude behind the same app-owned interface and config. Do not let feature routes depend directly on one provider's SDK or response format. Structured output is an optional provider implementation detail; validate content against retrieved stats too.
 
-## 2026-12-22 — One instance before horizontal scaling
+## 2026-12-21: One backend instance first
 
-Build and test the mandatory realtime contract on one always-on backend instance. Add Redis only if pursuing G1 after the core passes; multiple instances also need one simulator leader and shared event state.
+Start with one persistent backend service. This avoids Redis and duplicate simulator concerns while implementing the required 50-client test. Add Redis pub/sub only after core single-instance behavior passes and time remains.

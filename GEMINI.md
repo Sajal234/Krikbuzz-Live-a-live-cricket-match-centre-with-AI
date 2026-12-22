@@ -1,3 +1,1 @@
-# Gemini handoff
-
-Read `AGENTS.md`, then `AI_CONTEXT.md` and `docs/SPRINTS.md`. Keep `AI_CONTEXT.md` as the shared source of current project state; do not create a separate competing status document. Follow the repository test and commit rules in `AGENTS.md`.
+Read `AGENTS.md` and `AI_CONTEXT.md` first. Follow the project instructions there. Keep `AI_CONTEXT.md` current so another AI assistant can resume without relying on chat history.

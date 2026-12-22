@@ -1,38 +1,31 @@
-# Architecture (evolving)
+# Architecture (planned)
 
-## Initial deployment shape
-
-```text
-React/Vite browser
-  ├─ HTTPS REST: signup, login, matches, ball history, predictions, chat, ask
-  └─ WSS Socket.IO: match room; sequenced ball/chat/prediction events
-           │
-           ▼
-Node/Express + Socket.IO (single instance first)
-  ├─ domain services: scoring, predictions, moderation, Q&A
-  ├─ demo simulator: one timer per process/match
-  ├─ provider-neutral AI adapter (Gemini first; Claude adapter possible)
-  └─ PostgreSQL: users, matches, ball events, predictions, chat
-```
-
-## Invariants
-
-- A ball is validated and persisted with the next sequence number before it is broadcast.
-- A reconnect supplies `since`; history is replayed in sequence order before subscribing to events newer than the replay boundary.
-- Legal balls, rather than every delivery, advance the over count.
-- Match state in PostgreSQL is authoritative; Socket.IO is a delivery channel.
-- AI output is supplementary and never blocks score persistence or live ball fan-out.
-- Match Q&A uses SQL/domain lookups over stored match data. It does not require embeddings/vector search. The model receives only the relevant facts and is instructed to refuse unsupported questions; outputs are validated and can fall back to a deterministic response.
-- Provider credentials stay on the server. UI and route handlers depend on the app's AI service interface, not a vendor SDK.
-- One instance needs no Redis. Multi-instance fan-out requires shared pub/sub/stream and an exactly-once/single-leader simulator strategy; persistence remains the replay source.
-
-## Planned module boundaries
+## First deployment
 
 ```text
-client/src/{components,pages,api,realtime}
-server/src/{config,db,auth,matches,scoring,predictions,chat,ai,realtime,simulator}
-server/test/{unit,integration,contract}
-client/e2e/
+React + Vite client
+  ├─ HTTP REST ───────────────┐
+  └─ Socket.IO (live events) ─┤
+                              v
+                   One Node/Express process
+                    ├─ auth + API routes
+                    ├─ demo simulator (single producer)
+                    ├─ Socket.IO match room
+                    ├─ cricket scoring and sequence
+                    ├─ AI provider adapter
+                    └─ PostgreSQL
 ```
 
-Finalize exact packages and schema in the relevant sprint rather than front-loading dependencies.
+Start with one long-running backend instance. The DB is the durable source of truth; the WebSocket sends low-latency notifications and ball events. A reconnect with its last sequence reads all missing persisted balls in order, then receives live events.
+
+## Multiple instances (optional G1)
+
+If two backend instances are added, a client may connect to either one. Persist events in PostgreSQL, use Redis pub/sub to publish each committed event to both instances, and ensure exactly one simulator producer. Reconnect replay must continue to come from durable sequence data. Do not rely on per-process memory for cross-instance state.
+
+## AI boundary
+
+Feature code calls a provider-neutral interface (commentary, answer, moderation, summary). Provider modules translate to Gemini or Claude request formats. Keys and provider SDKs remain in the backend. Each call receives only the data it needs. The live score path never awaits AI. Q&A fetches trusted facts first and declines unsupported questions; model JSON/schema validation does not replace factual checks.
+
+## Contract preservation
+
+Keep endpoint paths, request fields, sequence behavior, and response shapes exactly as in the challenge brief. Record any implementation choice or deviation in `DECISIONS.md` and test it.

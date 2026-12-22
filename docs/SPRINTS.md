@@ -1,19 +1,31 @@
 # Sprint plan
 
-Keep sprints small enough to test and explain. Mark a sprint done only after its checks pass and its context/architecture notes are updated.
+Every sprint ends with a focused commit after lint, relevant unit/integration tests, production build, and regression checks for previously completed behavior. Keep this page current with status and actual test results.
 
-| Sprint | Scope | Exit checks |
-|---|---|---|
-| 0. Bootstrap | Fresh repo, frontend scaffold, contributor/AI handoff, architecture and sprint docs | lint, production build; clean Git status; commit |
-| 1. Backend foundation | Express server, config validation, Postgres schema/migrations, health endpoint | unit config tests; DB integration; exact health contract; regression/build/lint |
-| 2. Auth and roles | Signup/login, password hashing, bearer auth, fan/admin checks | auth unit/integration tests; unauthorized/role contract tests; regression |
-| 3. Match model and scoring | Demo match, ball event model, legal-ball scoring, durable sequence numbers, ball history API | scoring unit tests incl. extras/wickets; DB integration; balls endpoint contract; regression |
-| 4. Realtime feed | Socket.IO hub, simulator (>= 1 ball/3 sec), replay on reconnect before live messages | deterministic simulator tests; two-client integration; replay ordering/sequence tests; regression |
-| 5. Predictions | One prediction per user/over, lock timing, scoring and leaderboard | rule unit tests; duplicate/lock integration tests; leaderboard contract; regression |
-| 6. Chat and AI | Rate limits, provider-neutral AI service, commentary, grounded Q&A, moderation | AI adapter tests with mocked provider; grounding/refusal tests; chat 422/rate tests; regression |
-| 7. Complete client | Mobile-first scoreboard, ball feed, prediction, leaderboard, chat, Ask match; loading/error/empty/accessibility basics | component tests; API integration; browser E2E for auth/live/reconnect/prediction/AI; full regression |
-| 8. Bonus and delivery | Choose a small bonus; docs, deployment, env/config, live smoke test, architecture diagram and 3-line submission text | full test suite; production build; live-link smoke test; final README/ARCHITECTURE and honest AI usage log |
-| Optional G1 | Redis pub/sub across two backend instances | two-instance fan-out/replay integration test and failure/reconnect check |
-| Optional G2 | Three-highlight AI innings summary | deterministic input tests, mocked AI schema test, end-of-innings flow check |
+| Sprint | Scope | Acceptance checks | Status |
+|---|---|---|---|
+| 0. Bootstrap | React/Vite scaffold, repository, AI handoff docs | lint + production build | Done |
+| 1. Backend foundation | Express server, `/api/health`, config validation, API test harness | health contract test; lint + build + regression | Done locally |
+| 2. Persistence and auth | PostgreSQL schema/migrations, signup/login, bearer auth, fan/admin server roles | auth integration tests, invalid input/role tests, regression | Planned |
+| 3. Match and scoring | demo match, ball event model, legal-ball scoring, simulator, persisted sequence | scoring unit tests, simulator/integration checks, regression | Planned |
+| 4. Live delivery | Socket.IO match room, one-second fan-out, reconnect replay from `since` | contract/reconnect integration tests; multi-client smoke/load check; regression | Planned |
+| 5. Predictions | lock on over start, one prediction/fan/over, scoring, leaderboard | lock/duplicate/scoring tests, regression | Planned |
+| 6. Fan chat | persisted realtime chat, five messages per ten seconds, AI moderation / HTTP 422 | rate-limit/moderation/API tests, regression | Planned |
+| 7. AI features | provider-neutral Gemini adapter, per-ball commentary, grounded Q&A/refusal | adapter mock tests, grounding/refusal tests, regression | Planned |
+| 8. Product polish | responsive match-centre UI, accessibility/loading/empty/error states | browser/e2e checks, responsive smoke, full regression | Planned |
+| 9. Bonus and scale | innings summary; one explicit bonus feature; optional Redis pub/sub only if core is done | live demo checks; scale/reconnect checks if G1 is attempted | Planned |
+| 10. Submission | deployment, README/architecture/AI usage log, smoke checks and walkthrough prep | public repo and live URL work in clean browser; final test suite | Planned |
 
-Do not start optional scaling work before the single-instance requirements and contract tests pass. The explicit bonus rubric says a bonus feature must work live; prefer one bounded, demonstrable feature over several unfinished extras.
+## Sprint log
+
+### Sprint 0
+
+- Goal: establish a clean React/Vite project and AI handoff conventions.
+- Results: React/Vite scaffold, handoff docs, lint and production build passed.
+- Commit: `b912f9c chore: bootstrap project and handoff docs`.
+
+### Sprint 1
+
+- Goal: add the Express API foundation and exact health contract.
+- Results: `GET /api/health` returns `{ "status": "ok" }`; port configuration validation covered. `npm test` passed (4 tests), `npm run lint` passed, and `npm run build` passed.
+- Commit: pending.
