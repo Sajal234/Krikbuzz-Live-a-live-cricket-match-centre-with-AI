@@ -22,10 +22,10 @@ Mobile-first live cricket centre with fan/admin auth; simulated always-live `dem
 
 - User supplied repo: `https://github.com/Sajal234/Krikbuzz-Live-a-live-cricket-match-centre-with-AI.git`.
 - Local path: `/Users/sajal/Study/Projects/Krikbuzz`.
-- Vite React JavaScript scaffold and Express API exist. PostgreSQL schema, database adapter, and auth routes are now implemented.
+- Vite React JavaScript scaffold and Express API exist. PostgreSQL schema/database adapter, auth routes, demo match, ball sequence store, cricket score calculator, 3-second simulator, and match history endpoints are implemented.
 - `origin` points to the user-supplied GitHub repository. `.env` is local and ignored; it contains the user's Neon URL and a locally generated JWT secret. Never read or print it in outputs.
 - Neon connectivity and schema migration succeeded. Current tests include live PostgreSQL integration.
-- Current checks: `npm test` (7 passed, 0 skipped), `npm run lint` (passed), `npm run build` (passed).
+- Current checks: `npm test` (12 passed, 0 skipped, including Neon integration), `npm run lint` (passed), `npm run build` (passed); `npm run db:migrate` succeeded.
 
 ## Work protocol
 
@@ -46,4 +46,4 @@ Mobile-first live cricket centre with fan/admin auth; simulated always-live `dem
 
 ## Current next action
 
-Commit and push sprint 2. Next build the match/ball data model, scoring rules, simulator, and history API.
+Commit and push sprint 3. Next add Socket.IO live fan-out and ordered reconnect replay.
