@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { createGeminiProvider } from '../src/ai/gemini.js';
+
+describe('Gemini moderation adapter', () => {
+  it('requests JSON moderation output and validates the response', async () => {
+    let request;
+    const provider = createGeminiProvider({
+      apiKey: 'test-key',
+      model: 'test-model',
+      fetchImpl: async (url, options) => {
+        request = { url, options, body: JSON.parse(options.body) };
+        return {
+          ok: true,
+          json: async () => ({ candidates: [{ content: { parts: [{ text: '{"blocked":true,"reason":"abuse"}' }] } }] }),
+        };
+      },
+    });
+
+    assert.deepEqual(await provider.moderate('test text'), { blocked: true, reason: 'abuse' });
+    assert.match(request.url, /models\/test-model:generateContent/);
+    assert.equal(request.options.headers['x-goog-api-key'], 'test-key');
+    assert.equal(request.url.includes('test-key'), false);
+    assert.equal(request.body.generationConfig.responseMimeType, 'application/json');
+  });
+
+  it('fails clearly when no API key is configured', async () => {
+    const provider = createGeminiProvider({ apiKey: '' });
+    await assert.rejects(provider.moderate('hello'), /API key is not configured/);
+  });
+});

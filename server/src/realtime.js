@@ -1,7 +1,7 @@
 import { WebSocketServer, WebSocket } from 'ws';
 
-function messageFor(ball) {
-  return JSON.stringify({ type: 'ball', ...ball });
+function messageFor(event) {
+  return JSON.stringify(event.type ? event : { type: 'ball', ...event });
 }
 
 export function attachRealtime(server, matchStore) {
@@ -46,7 +46,6 @@ export function attachRealtime(server, matchStore) {
     try {
       const history = await matchStore.getBalls(matchId, since);
       for (const ball of history) send(entry, ball);
-      entry.pending.sort((left, right) => left.seq - right.seq);
       for (const ball of entry.pending) send(entry, ball);
       entry.pending = [];
       entry.ready = true;
@@ -56,9 +55,10 @@ export function attachRealtime(server, matchStore) {
   });
 
   function send(entry, ball) {
-    if (ball.seq <= entry.lastSeq || entry.ws.readyState !== WebSocket.OPEN) return;
+    if (entry.ws.readyState !== WebSocket.OPEN) return;
+    if (ball.type !== 'chat' && ball.seq <= entry.lastSeq) return;
     entry.ws.send(messageFor(ball));
-    entry.lastSeq = ball.seq;
+    if (ball.type !== 'chat') entry.lastSeq = ball.seq;
   }
 
   function broadcast(matchId, ball) {

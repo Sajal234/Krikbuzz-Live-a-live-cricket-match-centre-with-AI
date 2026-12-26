@@ -2,8 +2,9 @@ import express from 'express';
 import { createAuthService } from './auth.js';
 import { createMatchStore } from './matchStore.js';
 import { createPredictionStore } from './predictions.js';
+import { createChatService } from './chat.js';
 
-export function createApp({ db, jwtSecret } = {}) {
+export function createApp({ db, jwtSecret, ai, broadcast = () => {} } = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '32kb' }));
@@ -87,6 +88,31 @@ export function createApp({ db, jwtSecret } = {}) {
         next(error);
       }
     });
+    if (ai && jwtSecret) {
+      const auth = createAuthService({ db, jwtSecret });
+      const chat = createChatService({ db, ai, broadcast });
+      app.post('/api/matches/:id/chat', auth.authenticate, async (request, response, next) => {
+        try {
+          const result = await chat.send({
+            matchId: request.params.id,
+            userId: request.user.sub,
+            text: request.body?.text,
+          });
+          return response.status(result.status).json(result.body);
+        } catch (error) {
+          return next(error);
+        }
+      });
+      app.get('/api/matches/:id/chat', async (request, response, next) => {
+        try {
+          const exists = await db.query('SELECT 1 FROM matches WHERE id = $1', [request.params.id]);
+          if (!exists.rowCount) return response.status(404).json({ error: 'Match not found' });
+          return response.json({ messages: await chat.history(request.params.id) });
+        } catch (error) {
+          return next(error);
+        }
+      });
+    }
   }
 
   return app;

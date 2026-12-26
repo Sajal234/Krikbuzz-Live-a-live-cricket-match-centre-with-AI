@@ -5,11 +5,19 @@ import { createDb } from './db.js';
 import { createMatchStore } from './matchStore.js';
 import { startDemoSimulator } from './simulator.js';
 import { attachRealtime } from './realtime.js';
+import { createAiProvider } from './ai/index.js';
 
 const config = loadConfig();
 const db = config.DATABASE_URL ? createDb(config.DATABASE_URL) : null;
-const server = createServer(createApp({ db, jwtSecret: config.JWT_SECRET }));
-const realtime = db ? attachRealtime(server, createMatchStore(db)) : null;
+const ai = createAiProvider();
+let realtime;
+const server = createServer(createApp({
+  db,
+  jwtSecret: config.JWT_SECRET,
+  ai,
+  broadcast: (matchId, event) => realtime?.broadcast(matchId, event),
+}));
+realtime = db ? attachRealtime(server, createMatchStore(db)) : null;
 const stopSimulator = db ? startDemoSimulator(createMatchStore(db), {
   onBall: (matchId, ball) => realtime.broadcast(matchId, ball),
 }) : () => {};

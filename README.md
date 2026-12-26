@@ -4,7 +4,7 @@ A mobile-first live cricket match centre built for the India AI Open Round 2 bri
 
 ## Project status
 
-The repository is at the initial scaffold stage. See [AI_CONTEXT.md](AI_CONTEXT.md) for the current state, [docs/SPRINTS.md](docs/SPRINTS.md) for the build plan, and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the intended design. Update these files as decisions and implementation change.
+See [AI_CONTEXT.md](AI_CONTEXT.md) for the current state, [docs/SPRINTS.md](docs/SPRINTS.md) for the build plan, and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design. Update these files as decisions and implementation change.
 
 ## Planned stack
 
@@ -22,7 +22,7 @@ npm install
 npm run dev
 ```
 
-The frontend scaffold is the only runnable app at this stage. Backend setup and additional scripts will be added in later sprints. Copy `.env.example` to `.env` when it exists; never commit real credentials.
+Copy `.env.example` to `.env`, then set `DATABASE_URL`, `JWT_SECRET`, and `GEMINI_API_KEY`. Run `npm run db:migrate`, then start the API with `npm run dev:api`. The current sprint adds auth, match feed, predictions, chat, and the Gemini moderation adapter.
 
 ## Quality gates
 

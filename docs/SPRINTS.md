@@ -10,7 +10,7 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 | 3. Match and scoring | demo match, ball event model, legal-ball scoring, simulator, persisted sequence | scoring unit tests, simulator/integration checks, regression | Done locally |
 | 4. Live delivery | Raw WebSocket `/ws`, one-second fan-out, reconnect replay from `since` | contract/reconnect integration tests; multi-client smoke/load check; regression | Done locally |
 | 5. Predictions | lock on over start, one prediction/fan/over, scoring, leaderboard | lock/duplicate/scoring tests, regression | Done locally |
-| 6. Fan chat | persisted realtime chat, five messages per ten seconds, AI moderation / HTTP 422 | rate-limit/moderation/API tests, regression | Planned |
+| 6. Fan chat | persisted realtime chat, five messages per ten seconds, AI moderation / HTTP 422 | rate-limit/moderation/API tests, regression | Done locally; live Gemini key check pending |
 | 7. AI features | provider-neutral Gemini adapter, per-ball commentary, grounded Q&A/refusal | adapter mock tests, grounding/refusal tests, regression | Planned |
 | 8. Product polish | responsive match-centre UI, accessibility/loading/empty/error states | browser/e2e checks, responsive smoke, full regression | Planned |
 | 9. Bonus and scale | innings summary; one explicit bonus feature; optional Redis pub/sub only if core is done | live demo checks; scale/reconnect checks if G1 is attempted | Planned |
@@ -52,4 +52,10 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 
 - Goal: accept one prediction per fan before an over, lock on its first delivery, score when six legal balls complete the over, and expose a leaderboard.
 - Results: prediction uniqueness and over locking enforced transactionally; exact bucket awards 10 points, adjacent bucket awards 3; leaderboard ranks users by points. `npm run db:migrate` succeeded; `npm test` passed (16 tests including Neon integration), lint and production build passed.
+- Commit: pending.
+
+### Sprint 6
+
+- Goal: persist chat, moderate before storage/broadcast, enforce the five-per-ten-seconds limit, and deliver accepted messages live.
+- Results: REST send/history endpoints, WebSocket chat events, rate limiting with reservations during async moderation, HTTP 422 for blocked text, HTTP 503 if moderation is unavailable. Gemini is behind an adapter and returns schema-constrained JSON; keys travel in a request header. Tests passed (19 total, including Neon and mocked AI). Lint/build passed. Live Gemini API check awaits `GEMINI_API_KEY`.
 - Commit: pending.

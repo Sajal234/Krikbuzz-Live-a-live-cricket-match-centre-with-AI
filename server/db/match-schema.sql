@@ -46,6 +46,14 @@ CREATE TABLE IF NOT EXISTS predictions (
   UNIQUE (match_id, user_id, innings, over_number)
 );
 
+CREATE TABLE IF NOT EXISTS chat_messages (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  match_id TEXT NOT NULL REFERENCES matches(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  text TEXT NOT NULL CHECK (char_length(text) BETWEEN 1 AND 500),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 INSERT INTO matches (id, home_team, away_team, status)
 VALUES ('demo', 'Mumbai Meteors', 'Delhi Dynamos', 'live')
 ON CONFLICT (id) DO NOTHING;

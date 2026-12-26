@@ -6,3 +6,4 @@ CREATE TABLE IF NOT EXISTS users (
   role TEXT NOT NULL DEFAULT 'fan' CHECK (role IN ('fan', 'admin')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
