@@ -112,13 +112,19 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 
 - Goal: generate and persist three useful highlights when a T20 innings ends, show them immediately and after reload, and keep the feature available if Gemini is down.
 - Results: innings completion triggers a non-blocking summary job. PostgreSQL scorecard facts supply the team, total, top scorer, top wicket-taker, and highest-scoring over. Gemini returns three structured highlights; number and player-name checks reject unsupported output and select deterministic facts instead. Summaries are saved once by match/cycle/innings, delivered as a WebSocket event, and restored from `GET /api/matches/:id/summaries`. Unit tests cover AI outage and hallucinated figures; a Neon integration test covers fact aggregation, idempotent persistence, history API, and missing match. Full regression passed (41 tests, 0 skipped); lint and production build passed.
-- Commit: pending commit.
+- Commit: `3115d90`.
 
 ### Sprint 15: deployment readiness
 
 - Goal: make the split static-client/persistent-API deployment repeatable and safe for cross-origin auth, REST, and WebSocket clients.
 - Results: added Render Blueprint config for the Node API and database migration, Vercel static build config, an `npm start` command, and a comma-separated exact-origin CORS allowlist. README now lists deployment steps and the free-service cold-start constraint. Full regression passed (43 tests, 0 skipped); lint and build passed. Public deployment still needs the user's Render/Vercel dashboard actions and environment values.
-- Commit: pending commit.
+- Commit: `9bb2ee3`.
+
+### Sprint 16: submission handoff and walkthrough
+
+- Goal: document AI inputs and guardrails, data model/deployment trade-offs, the required three-line project description, and a concise 15–20 minute walkthrough.
+- Results: added `docs/AI_USAGE.md`, `docs/WALKTHROUGH.md`, and `docs/PWA_MANUAL_CHECK.md`; moved the main architecture document to the root as required by the submission checklist; README now links setup, account testing, model usage, and walkthrough docs. Manual browser installation/offline toggle remains outstanding because the browser surface was unavailable in this development session; automated service-worker checks passed in the latest 43-test regression.
+- Commit: pending documentation commit.
 
 ### Data integrity follow-up: T20 innings and grounded scorer data
 

@@ -1,4 +1,4 @@
-# Architecture (planned)
+# Architecture
 
 ## First deployment
 
@@ -16,6 +16,19 @@ React + Vite client
                     ├─ innings summary worker
                     └─ PostgreSQL
 ```
+
+## Data model
+
+| Table | Purpose | Important rule |
+|---|---|---|
+| `users` | Fan/admin identities and password hashes | Signup creates a fan; admin role checks run on the server. |
+| `matches` | Teams, current innings/cycle, batter state, and latest sequence | The demo has one `demo` row and a single simulator producer. |
+| `balls` | Every persisted delivery and the ball-level player/score facts | Primary key `(match_id, seq)` makes sequence unique and replayable. Innings/cycle/over are stored with each ball. |
+| `predictions` | One fan's bucket choice for one over | Unique `(match_id, user_id, cycle, innings, over_number)`; points set when the over completes. |
+| `chat_messages` | Accepted match chat | Stored only after moderation and rate-limit checks. |
+| `innings_summaries` | Three validated highlights and final score per innings | Unique `(match_id, cycle, innings)` makes summary creation idempotent. |
+
+The schema is in `server/db/schema.sql` and `server/db/match-schema.sql`; `npm run db:migrate` applies both idempotently.
 
 Start with one long-running backend instance. The DB is the durable source of truth; the WebSocket sends low-latency notifications and ball events. A reconnect with its last sequence reads all missing persisted balls in order, then receives live events. T20 demo innings stop after 20 overs or 10 wickets. After innings two, the demo starts a new cycle while keeping one increasing sequence across cycles. Current score and Q&A queries filter to the active cycle and innings; ball history keeps older events for replay. The demo has two fixed 11-player XIs; striker/non-striker state is persisted, strike rotates on odd runs and over changes, and bowlers rotate by over.
 
@@ -38,3 +51,7 @@ Ball WebSocket messages include `publishedAt`, a server epoch timestamp used by 
 ## Contract preservation
 
 Keep endpoint paths, request fields, sequence behavior, and response shapes exactly as in the challenge brief. Record any implementation choice or deviation in `DECISIONS.md` and test it.
+
+## Deployment trade-offs
+
+Vercel serves the static Vite build; `VITE_API_URL` points at the Render Node service. The API allowlists exact browser origins through `CLIENT_ORIGINS`. One persistent process is used because it owns the demo simulator and in-memory socket fan-out. Render's free service can sleep and has a cold start; an always-on plan is needed for steadier availability. The database remains external PostgreSQL, so application data does not depend on an ephemeral service filesystem.

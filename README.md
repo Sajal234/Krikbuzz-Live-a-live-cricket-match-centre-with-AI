@@ -4,7 +4,7 @@ A mobile-first live cricket match centre built for the India AI Open Round 2 bri
 
 ## Project status
 
-See [AI_CONTEXT.md](AI_CONTEXT.md) for the current state, [docs/SPRINTS.md](docs/SPRINTS.md) for the build plan, and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design. Update these files as decisions and implementation change.
+See [AI_CONTEXT.md](AI_CONTEXT.md) for the current state, [docs/SPRINTS.md](docs/SPRINTS.md) for the build plan, [ARCHITECTURE.md](ARCHITECTURE.md) for the data model and design, and [docs/AI_USAGE.md](docs/AI_USAGE.md) for model inputs and guardrails.
 
 ## Stack
 
@@ -45,6 +45,14 @@ The client is an installable PWA where the browser supports installation. After 
 ## Quality gates
 
 Each sprint ends with the relevant unit and integration tests, a production build, lint, and regression checks for completed features. End-to-end and load checks will be added as the corresponding app paths exist. Tests should be run before each sprint commit.
+
+## Local test account
+
+There are no committed demo credentials. Create a fan account through the app or `POST /api/auth/signup`, then sign in through `POST /api/auth/login`. To test admin-only simulation locally, promote a disposable local account in PostgreSQL with `UPDATE users SET role = 'admin' WHERE email = '<your-test-email>';`; do not promote a public contest account or expose database credentials. Integration tests create and clean up their own unique rows.
+
+## Walkthrough and AI use
+
+The 15–20 minute walkthrough and three-line submission description are in [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md). Runtime model inputs, grounding checks, fallbacks, and provider-switch notes are in [docs/AI_USAGE.md](docs/AI_USAGE.md). The manual deployed PWA offline check is in [docs/PWA_MANUAL_CHECK.md](docs/PWA_MANUAL_CHECK.md).
 
 ## Contest constraints
 
