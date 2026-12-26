@@ -22,7 +22,7 @@ function toBall(row) {
 export function createMatchStore(db) {
   async function listMatches() {
     const result = await db.query(
-      `SELECT m.id, m.home_team, m.away_team, m.status, m.innings,
+      `SELECT m.id, m.home_team, m.away_team, m.status, m.innings, m.current_over,
               COALESCE(SUM(b.total_runs), 0)::int AS runs,
               COUNT(*) FILTER (WHERE b.is_wicket)::int AS wickets,
               COUNT(*) FILTER (WHERE b.is_legal)::int AS legal_balls,
@@ -36,6 +36,7 @@ export function createMatchStore(db) {
       awayTeam: row.away_team,
       status: row.status,
       innings: row.innings,
+      currentOver: row.current_over,
       score: {
         runs: row.runs,
         wickets: row.wickets,

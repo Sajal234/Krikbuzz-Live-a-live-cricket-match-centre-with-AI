@@ -10,9 +10,9 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 | 3. Match and scoring | demo match, ball event model, legal-ball scoring, simulator, persisted sequence | scoring unit tests, simulator/integration checks, regression | Done locally |
 | 4. Live delivery | Raw WebSocket `/ws`, one-second fan-out, reconnect replay from `since` | contract/reconnect integration tests; multi-client smoke/load check; regression | Done locally |
 | 5. Predictions | lock on over start, one prediction/fan/over, scoring, leaderboard | lock/duplicate/scoring tests, regression | Done locally |
-| 6. Fan chat | persisted realtime chat, five messages per ten seconds, AI moderation / HTTP 422 | rate-limit/moderation/API tests, regression | Done locally; live Gemini key check pending |
-| 7. AI features | provider-neutral Gemini adapter, per-ball commentary, grounded Q&A/refusal | adapter mock tests, grounding/refusal tests, regression | Done locally; live generation check pending |
-| 8. Product polish | responsive match-centre UI, accessibility/loading/empty/error states | browser/e2e checks, responsive smoke, full regression | Planned |
+| 6. Fan chat | persisted realtime chat, five messages per ten seconds, AI moderation / HTTP 422 | rate-limit/moderation/API tests, regression | Done locally; Gemini generation returns HTTP 503 |
+| 7. AI features | provider-neutral Gemini adapter, per-ball commentary, grounded Q&A/refusal | adapter mock tests, grounding/refusal tests, regression | Done locally; Gemini generation returns HTTP 503 |
+| 8. Product polish | responsive match-centre UI, accessibility/loading/empty/error states | browser/e2e checks, responsive smoke, full regression | Done locally |
 | 9. Bonus and scale | innings summary; one explicit bonus feature; optional Redis pub/sub only if core is done | live demo checks; scale/reconnect checks if G1 is attempted | Planned |
 | 10. Submission | deployment, README/architecture/AI usage log, smoke checks and walkthrough prep | public repo and live URL work in clean browser; final test suite | Planned |
 
@@ -28,46 +28,52 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 
 - Goal: add the Express API foundation and exact health contract.
 - Results: `GET /api/health` returns `{ "status": "ok" }`; port configuration validation covered. `npm test` passed (4 tests), `npm run lint` passed, and `npm run build` passed.
-- Commit: pending.
+- Commit: `3b91dff`.
 
 ### Sprint 2
 
 - Goal: connect PostgreSQL and implement the required signup/login contract with server-enforced roles.
 - Results: Neon connection verified without printing its URL; migration creates the users table; fan signup, login, bearer identity, admin-role denial, validation, duplicate email, and bad password covered. `npm test` passed (7 tests, including live Neon integration), `npm run lint` passed, and `npm run build` passed.
-- Commit: pending.
+- Commit: `3a90576`.
 
 ### Sprint 3
 
 - Goal: persist a demo match and sequenced balls, calculate the cricket score, and expose match/ball history APIs.
 - Results: seeded `demo` match; atomic per-match sequence allocation; legal-ball scoring for wides/no-balls; 3-second server simulator; `GET /api/matches` and `GET /api/matches/:id/balls?since=`. `npm run db:migrate` succeeded; `npm test` passed (12 tests, including Neon integration), `npm run lint` passed, and `npm run build` passed.
-- Commit: pending.
+- Commit: `9274a06`.
 
 ### Sprint 4
 
 - Goal: implement the raw WebSocket contract, fan-out, and replay without missing a ball across reconnect history loading.
 - Results: `/ws?matchId=<id>&since=<seq>` validates the match and sequence, replays persisted events in order, queues live events during replay, deduplicates by sequence, and fans out to all clients. `npm test` passed (14 tests, including Neon integration and two-client WebSocket checks); lint and production build passed.
-- Commit: pending.
+- Commit: `fc36f7f`.
 
 ### Sprint 5
 
 - Goal: accept one prediction per fan before an over, lock on its first delivery, score when six legal balls complete the over, and expose a leaderboard.
 - Results: prediction uniqueness and over locking enforced transactionally; exact bucket awards 10 points, adjacent bucket awards 3; leaderboard ranks users by points. `npm run db:migrate` succeeded; `npm test` passed (16 tests including Neon integration), lint and production build passed.
-- Commit: pending.
+- Commit: `106a9b0`.
 
 ### Sprint 6
 
 - Goal: persist chat, moderate before storage/broadcast, enforce the five-per-ten-seconds limit, and deliver accepted messages live.
-- Results: REST send/history endpoints, WebSocket chat events, rate limiting with reservations during async moderation, HTTP 422 for blocked text, HTTP 503 if moderation is unavailable. Gemini is behind an adapter and returns schema-constrained JSON; keys travel in a request header. Tests passed (19 total, including Neon and mocked AI). Lint/build passed. Live Gemini API check awaits `GEMINI_API_KEY`.
-- Commit: pending.
+- Results: REST send/history endpoints, WebSocket chat events, rate limiting with reservations during async moderation, HTTP 422 for blocked text, HTTP 503 if moderation is unavailable. Gemini is behind an adapter and returns schema-constrained JSON; keys travel in a request header. Tests passed (19 total, including Neon and mocked AI). Lint/build passed. Live Gemini model listing works, but generation currently returns HTTP 503.
+- Commits: `e1196dd`, `961f3e5`.
 
 ### Sprint 7a: per-ball commentary
 
 - Goal: generate one short commentary line from each ball event without delaying ball delivery.
 - Results: balls broadcast immediately; Gemini commentary runs asynchronously, is persisted, then broadcast as a separate WebSocket event. Mocked provider tests and the full regression suite passed (20 tests); lint and build passed. Live model generation is returning HTTP 503, so external model availability remains unverified.
-- Commit: pending.
+- Commit: `b872a2b`.
 
 ### Sprint 7b: grounded match Q&A
 
 - Goal: answer match questions from PostgreSQL facts, reject unsupported question types, and prevent model-added numbers from reaching fans.
 - Results: `/api/matches/:id/ask` retrieves score/top-scorer/last-ball facts; supported questions use the AI adapter and answers are checked against those facts, with deterministic fallback. Unknown question types are refused. Targeted Q&A/Gemini tests passed (5); the full regression suite passed immediately before the last adapter test was added (21 tests). Lint and build passed. Live Gemini generation remains HTTP 503.
+- Commit: `45c5f16`.
+
+### Sprint 8: match-centre client
+
+- Goal: connect the browser app to the API and live socket for auth, scoreboard, ball feed, predictions, leaderboard, chat, and Ask the match.
+- Results: responsive client preview loaded from Vite and displayed live Neon score/balls with an active WebSocket. Auth modal and match tools are wired to their API routes; loading, error, empty, and reconnect states are included. Full regression passed (22 tests); lint and build passed.
 - Commit: pending.

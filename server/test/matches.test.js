@@ -32,6 +32,7 @@ describe('match and ball API (PostgreSQL integration)', { skip: !canConnect }, (
       assert.equal(listed.status, 200);
       assert.ok(listed.body.matches.some((match) => match.id === 'demo'));
       const savedMatch = listed.body.matches.find((match) => match.id === id);
+      assert.equal(savedMatch.currentOver, 1);
       assert.deepEqual(savedMatch.score, {
         runs: 5, wickets: 0, legalBalls: 2, overs: '0.2', runRate: 15,
       });

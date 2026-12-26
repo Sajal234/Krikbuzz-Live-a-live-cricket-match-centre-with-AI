@@ -6,7 +6,7 @@ A mobile-first live cricket match centre built for the India AI Open Round 2 bri
 
 See [AI_CONTEXT.md](AI_CONTEXT.md) for the current state, [docs/SPRINTS.md](docs/SPRINTS.md) for the build plan, and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design. Update these files as decisions and implementation change.
 
-## Planned stack
+## Stack
 
 - React + Vite (JavaScript) for the mobile-first client.
 - Node.js + Express + raw WebSocket (`ws`) for the exact `/ws` contract.
@@ -19,10 +19,16 @@ Prerequisites: Node.js 22 or newer and npm.
 
 ```sh
 npm install
+```
+
+Copy `.env.example` to `.env`, then set `DATABASE_URL`, `JWT_SECRET`, and `GEMINI_API_KEY`. Run `npm run db:migrate`. Start the API and browser client in separate terminals:
+
+```sh
+npm run dev:api
 npm run dev
 ```
 
-Copy `.env.example` to `.env`, then set `DATABASE_URL`, `JWT_SECRET`, and `GEMINI_API_KEY`. Run `npm run db:migrate`, then start the API with `npm run dev:api`. The current sprint adds auth, match feed, predictions, chat, and the Gemini moderation adapter.
+The Vite client proxies `/api` and `/ws` to the API on `http://localhost:4000`.
 
 ## Quality gates
 
