@@ -71,7 +71,9 @@ export function attachRealtime(server, matchStore) {
 
   function send(entry, ball) {
     if (entry.ws.readyState !== WebSocket.OPEN) return;
-    const hasSequence = Number.isSafeInteger(ball.seq);
+    // Commentary references its ball's seq, but is a second event for that
+    // same delivery. Only ball events advance the replay cursor or dedupe.
+    const hasSequence = ball.type === 'ball' && Number.isSafeInteger(ball.seq);
     if (hasSequence && ball.seq <= entry.lastSeq) return;
     entry.ws.send(messageFor(ball));
     if (hasSequence) entry.lastSeq = ball.seq;

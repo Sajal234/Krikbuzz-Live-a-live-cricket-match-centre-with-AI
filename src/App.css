@@ -43,7 +43,10 @@
 .latest-commentary-label { display: flex; align-items: center; gap: 8px; color: #526b2d; font: 800 9px/1 var(--mono); letter-spacing: .08em; }
 .latest-commentary-label .live-dot { width: 6px; height: 6px; box-shadow: none; background: #82a922; }
 .latest-commentary-label small { margin-left: auto; color: #7b8971; font-size: 8px; }
-.latest-commentary p { margin: 8px 0 0; color: #253b25; font-size: 14px; line-height: 1.4; font-weight: 650; }
+.latest-commentary-body { display: flex; align-items: baseline; gap: 10px; margin-top: 8px; }
+.latest-outcome { flex: 0 0 auto; border-radius: 5px; background: #dbe9c8; padding: 4px 7px; color: #3d5b18; font: 800 10px/1 var(--mono); }
+.latest-outcome.wicket { background: #ffe1d8; color: #a6422d; }
+.latest-commentary p { margin: 0; color: #253b25; font-size: 14px; line-height: 1.4; font-weight: 650; }
 .player-scorecards { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 18px; margin-top: 18px; }
 .panel.innings-summary { margin-top: 18px; background: #16251e; border-color: #16251e; color: #fff; }
 .innings-summary .panel-heading h2 { color: #fff; }
@@ -121,7 +124,7 @@
   .content-wrap { width: calc(100% - 28px); padding: 31px 0 46px; }.intro-row { align-items: start; gap: 12px; }.intro-row h1 { font-size: 36px; }.match-switch { padding: 8px 10px; font-size: 8px; margin-top: 12px; white-space: nowrap; }
   .score-card { padding: 17px 15px 0; border-radius: 13px; }.match-id { font-size: 8px; }.match-format { font-size: 7px; }.teams-row { grid-template-columns: 1fr auto 1fr; gap: 8px; padding: 26px 0 23px; }.team-block { display: block; text-align: center; }.team-block.away { text-align: center; }.team-badge { margin: 0 auto 6px; width: 32px; height: 32px; border-radius: 9px; font-size: 10px; }.team-block strong { font-size: 10px; }.team-block small { font-size: 8px; }.main-score { min-width: 112px; }.main-score strong { font-size: 39px; }.main-score > span { font-size: 8px; }.score-footer { font-size: 8px; }
   .player-scorecards { grid-template-columns: 1fr; gap: 12px; margin-top: 13px; }.scorecard-scroll { max-height: 220px; }.ball-list { max-height: 330px; }
-  .latest-commentary { margin-top: 11px; padding: 12px 13px; }.latest-commentary p { font-size: 13px; }
+  .latest-commentary { margin-top: 11px; padding: 12px 13px; }.latest-commentary-body { align-items: flex-start; gap: 7px; }.latest-commentary p { font-size: 13px; }
   .innings-summary { margin-top: 13px; }.innings-summary ul { grid-template-columns: 1fr; gap: 10px; }.innings-summary li { padding-top: 9px; }
   .main-grid { grid-template-columns: 1fr; gap: 14px; margin-top: 14px; }.left-column,.right-column { gap: 14px; }.panel { padding: 17px 15px; border-radius: 12px; }.panel-heading h2 { font-size: 18px; }.prediction-form { flex-direction: column; }.bucket-options { min-height: 56px; }.primary-button { justify-content: center; }.site-footer { padding: 15px 15px; gap: 12px; font-size: 7px; }.site-footer span:last-child { text-align: right; }.chat-list { height: 210px; }
 }

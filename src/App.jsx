@@ -300,7 +300,10 @@ function App() {
 
           <section className="latest-commentary" aria-label="Latest ball commentary" aria-live="polite" aria-atomic="true">
             <div className="latest-commentary-label"><span className="live-dot" /><span>LIVE COMMENTARY</span>{latestBall && <small>OVER {latestBall.over || 1} · BALL #{latestBall.seq}</small>}</div>
-            <p>{latestBall?.commentary || 'Commentary for the latest ball is arriving…'}</p>
+            <div className="latest-commentary-body">
+              {latestBall && <strong className={`latest-outcome ${latestBall.wicket ? 'wicket' : ''}`}>{latestBall.outcome || `${latestBall.totalRuns} runs`}</strong>}
+              <p>{latestBall?.commentary || 'Commentary for the latest ball is arriving…'}</p>
+            </div>
           </section>
 
           {inningsSummary && <section className="panel innings-summary" aria-label="Latest innings summary" aria-live="polite">

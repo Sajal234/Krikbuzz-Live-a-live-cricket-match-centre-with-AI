@@ -144,6 +144,12 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 - Results: the publisher now selects exactly one line from a four-line pool for wickets, wides, no-balls, byes, leg-byes, dot balls, and batter-run outcomes 1–6. It persists and broadcasts the line directly after the ball; the Gemini provider no longer exposes a commentary method. Other Gemini features remain unchanged. Targeted commentary/provider tests passed (7 tests); full regression passed (45 tests, 0 skipped); lint and production build passed.
 - Commit: pending.
 
+### Sprint 20: keep commentary flowing on the live socket
+
+- Goal: show each ball's outcome and commentary in the latest-ball card and preserve commentary events throughout a live session.
+- Results: fixed WebSocket replay deduplication so a commentary event that shares its ball's sequence number is delivered after the ball instead of being discarded. The latest-ball card now shows the outcome badge beside its one-line commentary. Added a regression test for ball → same-sequence commentary → next ball ordering; full regression passed (46 tests, 0 skipped), lint and production build passed.
+- Commit: pending.
+
 ### Data integrity follow-up: T20 innings and grounded scorer data
 
 - Goal: stop the demo score at valid T20 innings boundaries and make top-scorer answers available from stored ball events.

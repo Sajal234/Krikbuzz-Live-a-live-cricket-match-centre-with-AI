@@ -89,6 +89,24 @@ describe('WebSocket live feed', () => {
     }
   });
 
+  it('delivers commentary for a ball after that ball without advancing replay sequence', async () => {
+    const room = await makeHub({ hasMatch: async () => true, getLatestSeq: async () => 0, getBalls: async () => [] });
+    const ws = new WebSocket(`${room.url}?matchId=demo&since=0`);
+    try {
+      await once(ws, 'open');
+      const events = nextBalls(ws, 3);
+      room.hub.broadcast('demo', { seq: 1, outcome: '4', type: 'ball' });
+      room.hub.broadcast('demo', { type: 'commentary', seq: 1, text: 'Timed to the rope.' });
+      room.hub.broadcast('demo', { seq: 2, outcome: '1', type: 'ball' });
+      const received = await events;
+      assert.deepEqual(received.map(({ type, seq }) => [type, seq]), [['ball', 1], ['commentary', 1], ['ball', 2]]);
+      assert.equal(received[1].text, 'Timed to the rope.');
+    } finally {
+      ws.close();
+      await room.close();
+    }
+  });
+
   it('replays history before live balls and avoids a gap during reconnect', async () => {
     let releaseHistory;
     let markHistoryStarted;
