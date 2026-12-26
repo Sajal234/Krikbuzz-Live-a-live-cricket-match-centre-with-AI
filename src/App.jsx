@@ -42,6 +42,7 @@ function App() {
   const [busy, setBusy] = useState(false)
   const [prediction, setPrediction] = useState('6-10')
   const [predictionBusy, setPredictionBusy] = useState(false)
+  const [leaderboardLoading, setLeaderboardLoading] = useState(false)
   const sequence = useRef(0)
   const chatEnd = useRef(null)
 
@@ -55,6 +56,19 @@ function App() {
       setError(err.message)
     } finally {
       setLoading(false)
+    }
+  }, [])
+
+  const loadLeaderboard = useCallback(async (matchId) => {
+    if (!matchId) return
+    setLeaderboardLoading(true)
+    try {
+      const data = await api(`/api/matches/${matchId}/leaderboard`)
+      setLeaderboard(data.leaderboard)
+    } catch (err) {
+      setNotice(err.message)
+    } finally {
+      setLeaderboardLoading(false)
     }
   }, [])
 
@@ -83,8 +97,10 @@ function App() {
     } else if (event.type === 'chat' && event.message) {
       setMessages((current) => current.some((message) => message.id === event.message.id)
         ? current : [...current, event.message].slice(-80))
+    } else if (event.type === 'leaderboard') {
+      loadLeaderboard(match?.id)
     }
-  }, [loadMatches])
+  }, [loadLeaderboard, loadMatches, match?.id])
 
   useEffect(() => {
     if (!match?.id) return undefined
@@ -94,16 +110,15 @@ function App() {
     let retryTimer
     const loadData = async () => {
       try {
-        const [ballData, boardData, chatData] = await Promise.all([
+        const [ballData, chatData] = await Promise.all([
           api(`/api/matches/${match.id}/balls?since=0`),
-          api(`/api/matches/${match.id}/leaderboard`),
           api(`/api/matches/${match.id}/chat`),
         ])
         if (!active) return
         setBalls(ballData.balls)
         sequence.current = ballData.balls.reduce((max, ball) => Math.max(max, ball.seq), 0)
         setLastSeq(sequence.current)
-        setLeaderboard(boardData.leaderboard)
+        loadLeaderboard(match.id)
         setMessages(chatData.messages)
       } catch (err) {
         if (active) setError(err.message)
@@ -133,7 +148,7 @@ function App() {
       clearTimeout(retryTimer)
       socket?.close()
     }
-  }, [match?.id, applyEvent])
+  }, [match?.id, applyEvent, loadLeaderboard])
 
   useEffect(() => { chatEnd.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) }, [messages])
 
@@ -201,7 +216,8 @@ function App() {
     setPredictionBusy(true)
     setNotice('')
     try {
-      const over = match?.currentOver || 1
+      const over = match?.predictionOver
+      if (!over) throw new Error('Predictions are closed for this innings.')
       await api(`/api/matches/${match.id}/predictions`, {
         method: 'POST', token, body: JSON.stringify({ innings: match.innings || 1, over, bucket: prediction }),
       })
@@ -286,12 +302,12 @@ function App() {
 
               <section className="panel prediction-panel">
                 <div className="panel-heading"><div><p className="eyebrow">CALL THE NEXT OVER</p><h2>Make a prediction</h2></div><span className="lock-tag">🔒 locks at first ball</span></div>
-                <p className="panel-description">How many runs will be scored in over {match.currentOver || 1}?</p>
+                <p className="panel-description">{match.predictionOver ? `How many runs will be scored in over ${match.predictionOver}?` : 'Predictions are closed for this innings.'}</p>
                 <form onSubmit={submitPrediction} className="prediction-form">
                   <div className="bucket-options" role="radiogroup" aria-label="Predicted runs">
-                    {['0-5', '6-10', '11+'].map((bucket) => <button type="button" role="radio" aria-checked={prediction === bucket} className={prediction === bucket ? 'bucket selected' : 'bucket'} key={bucket} onClick={() => setPrediction(bucket)}>{bucket}<small>{bucket === '11+' ? 'runs' : 'runs'}</small></button>)}
+                    {['0-5', '6-10', '11+'].map((bucket) => <button type="button" role="radio" aria-checked={prediction === bucket} className={prediction === bucket ? 'bucket selected' : 'bucket'} key={bucket} disabled={!match.predictionOver || predictionBusy} onClick={() => setPrediction(bucket)}>{bucket}<small>runs</small></button>)}
                   </div>
-                  <button className="primary-button" disabled={predictionBusy}>{predictionBusy ? 'Saving…' : token ? 'Lock prediction' : 'Sign in to predict'} <span>→</span></button>
+                  <button className="primary-button" disabled={predictionBusy || !match.predictionOver}>{predictionBusy ? 'Saving…' : token ? 'Lock prediction' : 'Sign in to predict'} <span>→</span></button>
                 </form>
               </section>
             </div>
@@ -299,7 +315,7 @@ function App() {
             <aside className="right-column">
               <section className="panel leaderboard-panel">
                 <div className="panel-heading"><div><p className="eyebrow">WHO CALLED IT?</p><h2>Leaderboard</h2></div><span className="trophy">✦</span></div>
-                {leaderboard.length ? <ol className="leaderboard">{leaderboard.slice(0, 5).map((entry) => <li key={entry.userId}><span className="rank">{String(entry.rank).padStart(2, '0')}</span><span className="leader-name">{entry.name}</span><strong>{entry.points}<small> pts</small></strong></li>)}</ol> : <div className="empty-state compact">Predictions are open. Make the first call.</div>}
+                {leaderboard.length ? <ol className="leaderboard" aria-live="polite">{leaderboard.slice(0, 5).map((entry) => <li key={entry.userId}><span className="rank">{String(entry.rank).padStart(2, '0')}</span><span className="leader-name">{entry.name}</span><strong>{entry.points}<small> pts</small></strong></li>)}</ol> : <div className="empty-state compact">{leaderboardLoading ? 'Loading fan rankings…' : 'No predictions yet. Be the first to call an over.'}</div>}
               </section>
 
               <section className="panel conversation-panel">

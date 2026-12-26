@@ -15,6 +15,7 @@ const ai = createAiProvider();
 let realtime;
 async function publishBall(matchId, ball) {
   realtime?.broadcast(matchId, ball);
+  if (ball.overComplete) realtime?.broadcast(matchId, { type: 'leaderboard' });
   ai.commentary(ball).then(async (text) => {
     await matchStore.saveCommentary(matchId, ball.seq, text);
     realtime?.broadcast(matchId, { type: 'commentary', seq: ball.seq, text });

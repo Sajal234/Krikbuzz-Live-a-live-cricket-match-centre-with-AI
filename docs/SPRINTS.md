@@ -76,10 +76,16 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 
 - Goal: connect the browser app to the API and live socket for auth, scoreboard, ball feed, predictions, leaderboard, chat, and Ask the match.
 - Results: responsive client preview loaded from Vite and displayed live Neon score/balls with an active WebSocket. Auth modal and match tools are wired to their API routes; loading, error, empty, and reconnect states are included. Manual browser preview passed. Full backend regression passed (23 tests); lint and build passed. Automated browser/e2e and 50-client latency checks remain to do.
+- Commit: `ef70f97`.
+
+### Sprint 9: prediction window and live leaderboard
+
+- Goal: only accept forecasts for an unopened over and keep the leaderboard visible as fan predictions and scores change.
+- Results: the API and UI now agree on the next open over; once an over starts, the form moves to the following over, and it closes for the final T20 over. Prediction and completed-over WebSocket events refresh the leaderboard without changing ball replay sequence. Added database-backed coverage for next-over submissions and realtime leaderboard events. Full regression passed (30 tests); lint and build passed.
 - Commit: pending.
 
 ### Data integrity follow-up: T20 innings and grounded scorer data
 
 - Goal: stop the demo score at valid T20 innings boundaries and make top-scorer answers available from stored ball events.
 - Results: each hard-coded XI has 11 distinct players. Batters retain their place until dismissed, strike rotates on odd runs and over changes, and bowlers rotate by over. Live batting/bowling cards expose figures; top-scorer, dismissal status, current batters, and most-wickets answers use stored facts. Ball feed and scorecards have fixed-height scroll regions. T20 innings end on 20 overs or 10 wickets; after innings two, the demo advances to a new cycle with monotonic sequence numbers. Migration archives prior invalid demo data and resets the active score. Full regression passed (29 tests); lint and build passed.
-- Commit: pending.
+- Commit: `71559c9`.

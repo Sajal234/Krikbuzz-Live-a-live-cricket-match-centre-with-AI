@@ -71,6 +71,13 @@ describe('predictions API (PostgreSQL integration)', { skip: !canConnect }, () =
         .send({ innings: 1, over: 1, bucket: '6-10' });
       assert.equal(locked.status, 409);
 
+      const nextOver = await request(app)
+        .post(`/api/matches/${matchId}/predictions`)
+        .set('Authorization', `Bearer ${tokens[1]}`)
+        .send({ innings: 1, over: 2, bucket: '11+' });
+      assert.equal(nextOver.status, 201);
+      assert.equal(nextOver.body.prediction.over, 2);
+
       for (let index = 1; index < 6; index += 1) {
         await store.addBall(matchId, { batterRuns: 1 });
       }

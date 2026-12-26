@@ -56,9 +56,10 @@ export function attachRealtime(server, matchStore) {
 
   function send(entry, ball) {
     if (entry.ws.readyState !== WebSocket.OPEN) return;
-    if (ball.type !== 'chat' && ball.seq <= entry.lastSeq) return;
+    const hasSequence = Number.isSafeInteger(ball.seq);
+    if (hasSequence && ball.seq <= entry.lastSeq) return;
     entry.ws.send(messageFor(ball));
-    if (ball.type !== 'chat') entry.lastSeq = ball.seq;
+    if (hasSequence) entry.lastSeq = ball.seq;
   }
 
   function broadcast(matchId, ball) {

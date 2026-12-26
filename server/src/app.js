@@ -84,6 +84,7 @@ export function createApp({ db, jwtSecret, ai, broadcast = () => {}, simulateMat
             over,
             bucket,
           });
+          if (result.status === 201) broadcast(request.params.id, { type: 'leaderboard' });
           return response.status(result.status).json(result.body);
         } catch (error) {
           return next(error);

@@ -24,7 +24,7 @@ function toBall(row) {
 export function createMatchStore(db) {
   async function listMatches() {
     const result = await db.query(
-      `SELECT m.id, m.home_team, m.away_team, m.status, m.innings, m.cycle, m.current_over,
+      `SELECT m.id, m.home_team, m.away_team, m.status, m.innings, m.cycle, m.current_over, m.over_started,
               m.current_striker, m.current_non_striker,
               COALESCE(SUM(b.total_runs), 0)::int AS runs,
               COUNT(*) FILTER (WHERE b.is_wicket)::int AS wickets,
@@ -90,6 +90,8 @@ export function createMatchStore(db) {
         cycle: row.cycle,
         battingTeam,
         currentOver: row.current_over,
+        overStarted: row.over_started,
+        predictionOver: row.over_started && row.current_over >= 20 ? null : row.current_over + Number(row.over_started),
         currentBatters: [row.current_striker, row.current_non_striker].filter(Boolean),
         battingCard,
         bowlingCard,
@@ -263,7 +265,7 @@ export function createMatchStore(db) {
           nextStriker, nextNonStriker, nextBatterIndex],
       );
       await client.query('COMMIT');
-      return toBall(row.rows[0]);
+      return { ...toBall(row.rows[0]), overComplete };
     } catch (error) {
       await client.query('ROLLBACK');
       throw error;

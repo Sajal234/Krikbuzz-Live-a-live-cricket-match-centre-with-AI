@@ -65,6 +65,24 @@ describe('WebSocket live feed', () => {
     }
   });
 
+  it('delivers unsequenced leaderboard refreshes without changing ball replay sequence', async () => {
+    const room = await makeHub({ hasMatch: async () => true, getBalls: async () => [] });
+    const ws = new WebSocket(`${room.url}?matchId=demo&since=0`);
+    try {
+      await once(ws, 'open');
+      const leaderboard = nextBall(ws);
+      room.hub.broadcast('demo', { type: 'leaderboard' });
+      assert.deepEqual(await leaderboard, { type: 'leaderboard' });
+
+      const ball = nextBall(ws);
+      room.hub.broadcast('demo', { seq: 1, outcome: '1' });
+      assert.deepEqual(await ball, { type: 'ball', seq: 1, outcome: '1' });
+    } finally {
+      ws.close();
+      await room.close();
+    }
+  });
+
   it('replays history before live balls and avoids a gap during reconnect', async () => {
     let releaseHistory;
     let markHistoryStarted;

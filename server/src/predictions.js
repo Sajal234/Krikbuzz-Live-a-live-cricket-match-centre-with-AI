@@ -30,9 +30,14 @@ export function createPredictionStore(db) {
         await client.query('ROLLBACK');
         return { status: 409, body: { error: 'Innings is not active' } };
       }
-      if (over !== state.current_over || state.over_started) {
+      const predictionOver = state.over_started ? state.current_over + 1 : state.current_over;
+      if (state.over_started && state.current_over >= 20) {
         await client.query('ROLLBACK');
-        return { status: 409, body: { error: 'Predictions are locked for this over' } };
+        return { status: 409, body: { error: 'Predictions are closed for this innings' } };
+      }
+      if (over !== predictionOver) {
+        await client.query('ROLLBACK');
+        return { status: 409, body: { error: `Predictions are open for over ${predictionOver}` } };
       }
       const result = await client.query(
         `INSERT INTO predictions (match_id, user_id, innings, cycle, over_number, bucket)
