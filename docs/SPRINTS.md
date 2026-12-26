@@ -156,6 +156,12 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 - Results: Ask the match now aggregates batter runs across both innings in the active cycle for explicitly match-scoped questions, while unscoped scorer questions continue to report the current innings. Added a Neon integration regression with different winners in innings one and two. Targeted integration and full regression passed (46 tests, 0 skipped); lint and production build passed.
 - Commit: pending.
 
+### Sprint 22: serve frontend and API from one Render service
+
+- Goal: use one Render web service for the built Vite client, Express API, and WebSocket endpoint.
+- Results: Render now builds the client before migration/start. Express serves `dist/` and falls back to `index.html` for client routes only in production; local Vite development remains unchanged. Same-origin `/api` and `/ws` remove the need for a separate frontend host or CORS setup. Added a static-client/SPA fallback test. Full regression passed (47 tests, 0 skipped); lint and production build passed.
+- Commit: pending.
+
 ### Data integrity follow-up: T20 innings and grounded scorer data
 
 - Goal: stop the demo score at valid T20 innings boundaries and make top-scorer answers available from stored ball events.

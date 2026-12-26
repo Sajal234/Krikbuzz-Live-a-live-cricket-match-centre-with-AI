@@ -16,7 +16,7 @@ Mobile-first live cricket centre with fan/admin auth; simulated always-live `dem
 - Backend: Node.js, Express, raw WebSocket (`ws`), JavaScript.
 - Database: PostgreSQL.
 - AI: provider adapter selected through configuration, initially Gemini; later Claude must be pluggable without rewriting app features. Keep provider keys server-side. No vector database/RAG is planned: match facts are structured SQL data. Retrieve exact stats first, then use the model for grounded phrasing/intent as needed.
-- Deployment target direction: persistent Node backend on Render and static frontend on Vercel; confirm hosting and database plan fit before production setup. One backend instance first; Redis pub/sub only for G1 multi-instance scale.
+- Deployment target: one Render Node web service builds and serves the Vite client and API from the same origin. No separate Vercel service or cross-origin allowlist is needed. One backend instance first; Redis pub/sub only for G1 multi-instance scale. Production static serving is covered by an integration test.
 
 ## Repo state
 
@@ -49,7 +49,7 @@ Mobile-first live cricket centre with fan/admin auth; simulated always-live `dem
 
 1. Done: repeatable 50-client WebSocket delivery latency and reconnect/replay check; latest run measured 6 ms maximum post-publish latency, 50/50 recipients, and ordered reconnect replay.
 2. Done: G2 three-highlight innings summaries are calculated from persisted scorecard facts, optionally phrased by Gemini, checked for unsupported numbers and required player names, persisted once per innings, and shown live and after reload. If Gemini fails or returns ungrounded output, deterministic facts are used.
-3. Deployment configs, `npm start`, exact-origin API CORS, and Render/Vercel setup docs are prepared. Latest regression passed (46 tests, 0 skipped); lint and build passed. Create the actual Render and Vercel services, add the external database and model key in the host dashboards, set the final Vercel origin on Render, then run public-link checks.
+3. Single-service Render config and production static serving are prepared. Full regression passed (47 tests, 0 skipped); lint and production build passed. Create the Render Blueprint service and provide the external database URL and Gemini key in its dashboard, then run public-link checks.
 4. Finish the manual offline-browser check for the PWA and confirm the installed app opens the cached match scorecard. Automated service-worker tests pass; manual check steps are documented because browser access was unavailable in this session.
 5. Walkthrough outline, AI usage log, data model, deployment trade-offs, and three-line project description are documented; rehearse them and make sure the participant can explain each decision.
 

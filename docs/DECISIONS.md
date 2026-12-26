@@ -16,6 +16,10 @@ Place Gemini and Claude behind the same app-owned interface and config. Do not l
 
 Start with one persistent backend service. This avoids Redis and duplicate simulator concerns while implementing the required 50-client test. Add Redis pub/sub only after core single-instance behavior passes and time remains.
 
+## 2026-12-27: Single Render web service
+
+Build the Vite client as part of the Render service build and serve `dist/` from Express in production. The browser then calls `/api` and `/ws` on the same origin, avoiding a separate Vercel deployment and cross-origin configuration. Keep Vite's dev server/proxy for local development.
+
 ## 2026-12-26: Chat moderation outage fallback
 
 Try AI moderation first with a short timeout. If the provider is unavailable, use local rules to block clear profanity, insults, and direct threats so ordinary chat remains available. The fallback is deliberately small and does not replace semantic AI moderation; mention that limitation in the walkthrough.

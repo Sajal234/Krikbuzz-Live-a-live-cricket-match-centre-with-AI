@@ -1,4 +1,5 @@
 import express from 'express';
+import { fileURLToPath } from 'node:url';
 import { createAuthService } from './auth.js';
 import { createMatchStore } from './matchStore.js';
 import { createPredictionStore } from './predictions.js';
@@ -6,7 +7,9 @@ import { createChatService } from './chat.js';
 import { createAskService } from './ask.js';
 import { createInningsSummaryService } from './inningsSummary.js';
 
-export function createApp({ db, jwtSecret, ai, clientOrigins = [], broadcast = () => {}, simulateMatch = async () => null } = {}) {
+export function createApp({ db, jwtSecret, ai, clientOrigins = [], broadcast = () => {}, simulateMatch = async () => null,
+  serveClient = process.env.NODE_ENV === 'production',
+  clientDir = fileURLToPath(new URL('../../dist/', import.meta.url)) } = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.use((request, response, next) => {
@@ -154,6 +157,15 @@ export function createApp({ db, jwtSecret, ai, clientOrigins = [], broadcast = (
         }
       });
     }
+  }
+
+  if (serveClient) {
+    app.use(express.static(clientDir, { index: false }));
+    app.get(/^(?!\/api(?:\/|$)).*/, (_request, response, next) => {
+      response.sendFile('index.html', { root: clientDir }, (error) => {
+        if (error) next(error);
+      });
+    });
   }
 
   return app;
