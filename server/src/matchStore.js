@@ -4,6 +4,7 @@ function toBall(row) {
   return {
     seq: Number(row.seq),
     innings: row.innings,
+    over: row.over_number,
     batterRuns: row.batter_runs,
     extraRuns: row.extra_runs,
     extraType: row.extra_type,
@@ -49,7 +50,7 @@ export function createMatchStore(db) {
 
   async function getBalls(matchId, since = 0) {
     const result = await db.query(
-      `SELECT seq, innings, batter_runs, extra_runs, extra_type, total_runs,
+      `SELECT seq, innings, over_number, batter_runs, extra_runs, extra_type, total_runs,
               is_wicket, is_legal, outcome, striker, bowler, created_at
        FROM balls WHERE match_id = $1 AND seq > $2 ORDER BY seq ASC`,
       [matchId, since],
@@ -68,20 +69,47 @@ export function createMatchStore(db) {
     try {
       await client.query('BEGIN');
       const match = await client.query(
-        'UPDATE matches SET last_seq = last_seq + 1 WHERE id = $1 RETURNING last_seq, innings',
+        'SELECT last_seq, innings, current_over, over_legal_balls FROM matches WHERE id = $1 FOR UPDATE',
         [matchId],
       );
       if (!match.rowCount) throw new Error('Match not found');
-      const seq = Number(match.rows[0].last_seq);
+      const seq = Number(match.rows[0].last_seq) + 1;
+      const overNumber = match.rows[0].current_over;
+      const nextLegalBalls = match.rows[0].over_legal_balls + Number(ball.legal);
+      const overComplete = nextLegalBalls === 6;
+      await client.query(
+        `UPDATE matches SET last_seq = $2,
+           current_over = CASE WHEN $3 THEN current_over + 1 ELSE current_over END,
+           over_legal_balls = CASE WHEN $3 THEN 0 ELSE $4 END,
+           over_started = NOT $3
+         WHERE id = $1`,
+        [matchId, seq, overComplete, nextLegalBalls],
+      );
       const row = await client.query(
-        `INSERT INTO balls (match_id, seq, innings, batter_runs, extra_runs, extra_type,
+        `INSERT INTO balls (match_id, seq, innings, over_number, batter_runs, extra_runs, extra_type,
                             total_runs, is_wicket, is_legal, outcome, striker, bowler)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
-         RETURNING seq, innings, batter_runs, extra_runs, extra_type, total_runs,
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+         RETURNING seq, innings, over_number, batter_runs, extra_runs, extra_type, total_runs,
                    is_wicket, is_legal, outcome, striker, bowler, created_at`,
-        [matchId, seq, match.rows[0].innings, ball.batterRuns, ball.extraRuns, ball.extraType,
+        [matchId, seq, match.rows[0].innings, overNumber, ball.batterRuns, ball.extraRuns, ball.extraType,
           ball.totalRuns, ball.wicket, ball.legal, ball.outcome, ball.striker, ball.bowler],
       );
+      if (overComplete) {
+        const overRuns = await client.query(
+          'SELECT COALESCE(SUM(total_runs), 0)::int AS runs FROM balls WHERE match_id = $1 AND innings = $2 AND over_number = $3',
+          [matchId, match.rows[0].innings, overNumber],
+        );
+        const actualBucket = overRuns.rows[0].runs <= 5 ? '0-5' : overRuns.rows[0].runs <= 10 ? '6-10' : '11+';
+        await client.query(
+          `UPDATE predictions SET points = CASE
+             WHEN bucket = $4 THEN 10
+             WHEN abs(CASE bucket WHEN '0-5' THEN 0 WHEN '6-10' THEN 1 ELSE 2 END - $5) = 1 THEN 3
+             ELSE 0 END
+           WHERE match_id = $1 AND innings = $2 AND over_number = $3`,
+          [matchId, match.rows[0].innings, overNumber, actualBucket,
+            actualBucket === '0-5' ? 0 : actualBucket === '6-10' ? 1 : 2],
+        );
+      }
       await client.query('COMMIT');
       return toBall(row.rows[0]);
     } catch (error) {

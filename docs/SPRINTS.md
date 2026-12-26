@@ -9,7 +9,7 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 | 2. Persistence and auth | PostgreSQL schema/migrations, signup/login, bearer auth, fan/admin server roles | auth integration tests, invalid input/role tests, regression | Done locally |
 | 3. Match and scoring | demo match, ball event model, legal-ball scoring, simulator, persisted sequence | scoring unit tests, simulator/integration checks, regression | Done locally |
 | 4. Live delivery | Raw WebSocket `/ws`, one-second fan-out, reconnect replay from `since` | contract/reconnect integration tests; multi-client smoke/load check; regression | Done locally |
-| 5. Predictions | lock on over start, one prediction/fan/over, scoring, leaderboard | lock/duplicate/scoring tests, regression | Planned |
+| 5. Predictions | lock on over start, one prediction/fan/over, scoring, leaderboard | lock/duplicate/scoring tests, regression | Done locally |
 | 6. Fan chat | persisted realtime chat, five messages per ten seconds, AI moderation / HTTP 422 | rate-limit/moderation/API tests, regression | Planned |
 | 7. AI features | provider-neutral Gemini adapter, per-ball commentary, grounded Q&A/refusal | adapter mock tests, grounding/refusal tests, regression | Planned |
 | 8. Product polish | responsive match-centre UI, accessibility/loading/empty/error states | browser/e2e checks, responsive smoke, full regression | Planned |
@@ -46,4 +46,10 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 
 - Goal: implement the raw WebSocket contract, fan-out, and replay without missing a ball across reconnect history loading.
 - Results: `/ws?matchId=<id>&since=<seq>` validates the match and sequence, replays persisted events in order, queues live events during replay, deduplicates by sequence, and fans out to all clients. `npm test` passed (14 tests, including Neon integration and two-client WebSocket checks); lint and production build passed.
+- Commit: pending.
+
+### Sprint 5
+
+- Goal: accept one prediction per fan before an over, lock on its first delivery, score when six legal balls complete the over, and expose a leaderboard.
+- Results: prediction uniqueness and over locking enforced transactionally; exact bucket awards 10 points, adjacent bucket awards 3; leaderboard ranks users by points. `npm run db:migrate` succeeded; `npm test` passed (16 tests including Neon integration), lint and production build passed.
 - Commit: pending.

@@ -1,6 +1,7 @@
 import express from 'express';
 import { createAuthService } from './auth.js';
 import { createMatchStore } from './matchStore.js';
+import { createPredictionStore } from './predictions.js';
 
 export function createApp({ db, jwtSecret } = {}) {
   const app = express();
@@ -39,6 +40,7 @@ export function createApp({ db, jwtSecret } = {}) {
 
   if (db) {
     const matches = createMatchStore(db);
+    const predictions = createPredictionStore(db);
     app.get('/api/matches', async (_request, response, next) => {
       try {
         response.json({ matches: await matches.listMatches() });
@@ -57,6 +59,32 @@ export function createApp({ db, jwtSecret } = {}) {
         return response.json({ balls: await matches.getBalls(request.params.id, since) });
       } catch (error) {
         return next(error);
+      }
+    });
+    app.post('/api/matches/:id/predictions', (request, response, next) => {
+      if (!jwtSecret) return response.status(503).json({ error: 'Authentication is not configured' });
+      const auth = createAuthService({ db, jwtSecret });
+      return auth.authenticate(request, response, async () => {
+        try {
+          const { innings, over, bucket } = request.body ?? {};
+          const result = await predictions.submit({
+            matchId: request.params.id,
+            userId: request.user.sub,
+            innings,
+            over,
+            bucket,
+          });
+          return response.status(result.status).json(result.body);
+        } catch (error) {
+          return next(error);
+        }
+      });
+    });
+    app.get('/api/matches/:id/leaderboard', async (request, response, next) => {
+      try {
+        response.json({ leaderboard: await predictions.leaderboard(request.params.id) });
+      } catch (error) {
+        next(error);
       }
     });
   }

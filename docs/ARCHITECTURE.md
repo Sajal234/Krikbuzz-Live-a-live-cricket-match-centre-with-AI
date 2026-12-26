@@ -5,12 +5,12 @@
 ```text
 React + Vite client
   ├─ HTTP REST ───────────────┐
-  └─ Socket.IO (live events) ─┤
+  └─ WebSocket `/ws` ─────────┤
                               v
                    One Node/Express process
                     ├─ auth + API routes
                     ├─ demo simulator (single producer)
-                    ├─ Socket.IO match room
+                    ├─ WebSocket match room
                     ├─ cricket scoring and sequence
                     ├─ AI provider adapter
                     └─ PostgreSQL

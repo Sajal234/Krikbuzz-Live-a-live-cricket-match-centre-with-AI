@@ -9,7 +9,7 @@ The repository is at the initial scaffold stage. See [AI_CONTEXT.md](AI_CONTEXT.
 ## Planned stack
 
 - React + Vite (JavaScript) for the mobile-first client.
-- Node.js + Express + Socket.IO for REST endpoints and realtime delivery.
+- Node.js + Express + raw WebSocket (`ws`) for the exact `/ws` contract.
 - PostgreSQL for durable users, balls, predictions, and chat.
 - A provider-neutral server-side AI adapter, with Gemini as the first provider and a documented path to Claude.
 

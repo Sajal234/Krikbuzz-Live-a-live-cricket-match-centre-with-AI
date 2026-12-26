@@ -2,7 +2,7 @@
 
 ## 2026-12-21: JavaScript stack
 
-Use React/Vite and Node/Express/Socket.IO in JavaScript because the participant already knows JavaScript and must explain the code. Avoid introducing TypeScript or a large framework during the short contest window.
+Use React/Vite and Node/Express/`ws` in JavaScript because the participant already knows JavaScript and must explain the code. Use raw WebSocket to match the required `/ws` contract exactly. Avoid introducing TypeScript or a large framework during the short contest window.
 
 ## 2026-12-21: SQL-grounded match Q&A
 

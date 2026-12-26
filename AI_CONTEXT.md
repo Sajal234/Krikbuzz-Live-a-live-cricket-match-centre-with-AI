@@ -13,7 +13,7 @@ Mobile-first live cricket centre with fan/admin auth; simulated always-live `dem
 ## Locked stack direction
 
 - Frontend: React, Vite, JavaScript.
-- Backend: Node.js, Express, Socket.IO, JavaScript.
+- Backend: Node.js, Express, raw WebSocket (`ws`), JavaScript.
 - Database: PostgreSQL.
 - AI: provider adapter selected through configuration, initially Gemini; later Claude must be pluggable without rewriting app features. Keep provider keys server-side. No vector database/RAG is planned: match facts are structured SQL data. Retrieve exact stats first, then use the model for grounded phrasing/intent as needed.
 - Deployment target direction: persistent Node backend on Render and static frontend on Vercel; confirm hosting and database plan fit before production setup. One backend instance first; Redis pub/sub only for G1 multi-instance scale.
@@ -22,10 +22,10 @@ Mobile-first live cricket centre with fan/admin auth; simulated always-live `dem
 
 - User supplied repo: `https://github.com/Sajal234/Krikbuzz-Live-a-live-cricket-match-centre-with-AI.git`.
 - Local path: `/Users/sajal/Study/Projects/Krikbuzz`.
-- Vite React JavaScript scaffold and Express API exist. PostgreSQL schema/database adapter, auth routes, demo match, ball sequence store, cricket score calculator, 3-second simulator, match history endpoints, and raw WebSocket fan-out/replay are implemented.
+- Vite React JavaScript scaffold and Express API exist. PostgreSQL schema/database adapter, auth routes, demo match, ball sequence store, cricket score calculator, 3-second simulator, match history endpoints, raw WebSocket fan-out/replay, prediction locking/scoring, and leaderboard are implemented.
 - `origin` points to the user-supplied GitHub repository. `.env` is local and ignored; it contains the user's Neon URL and a locally generated JWT secret. Never read or print it in outputs.
 - Neon connectivity and schema migration succeeded. Current tests include live PostgreSQL integration.
-- Current checks: `npm test` (14 passed, 0 skipped, including Neon integration and WebSocket checks), `npm run lint` (passed), `npm run build` (passed); `npm run db:migrate` succeeded.
+- Current checks: `npm test` (16 passed, 0 skipped, including Neon, WebSocket, and prediction integration checks), `npm run lint` (passed), `npm run build` (passed); `npm run db:migrate` succeeded.
 
 ## Work protocol
 
@@ -46,4 +46,4 @@ Mobile-first live cricket centre with fan/admin auth; simulated always-live `dem
 
 ## Current next action
 
-Commit and push sprint 4. Next implement prediction locking, scoring, and leaderboard.
+Commit and push sprint 5. Next implement fan chat with rate limits and AI moderation.
