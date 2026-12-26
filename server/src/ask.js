@@ -1,0 +1,66 @@
+import { z } from 'zod';
+
+const questionSchema = z.string().trim().min(3).max(300);
+
+function classify(question) {
+  const text = question.toLowerCase();
+  if (/top scor|highest scor|most runs/.test(text)) return 'topScorer';
+  if (/run rate|scoring rate/.test(text)) return 'runRate';
+  if (/wicket/.test(text)) return 'wickets';
+  if (/over|overs|legal ball/.test(text)) return 'overs';
+  if (/last ball|latest ball/.test(text)) return 'lastBall';
+  if (/score|how many runs|total runs/.test(text)) return 'score';
+  return null;
+}
+
+function selectFact(intent, facts) {
+  if (intent === 'topScorer') return facts.topScorer;
+  if (intent === 'lastBall') return facts.lastBall;
+  if (intent === 'score') return { runs: facts.score.runs, wickets: facts.score.wickets };
+  if (intent === 'runRate') return facts.score.runRate;
+  if (intent === 'wickets') return facts.score.wickets;
+  if (intent === 'overs') return facts.score.overs;
+  return null;
+}
+
+function fallback(intent, fact) {
+  if (intent === 'topScorer') return fact ? `${fact.name} is top scorer with ${fact.runs} runs.` : 'I do not have batter scoring data yet.';
+  if (intent === 'lastBall') return fact ? `The last recorded ball was ${fact.outcome}, worth ${fact.total_runs} runs.` : 'No ball has been recorded yet.';
+  if (intent === 'score') return `The score is ${fact.runs} runs for ${fact.wickets} wickets.`;
+  if (intent === 'runRate') return `The current run rate is ${fact}.`;
+  if (intent === 'wickets') return `${fact} wickets have fallen.`;
+  if (intent === 'overs') return `${fact} overs have been bowled.`;
+  return 'I can answer questions about the score, wickets, overs, run rate, top scorer, or last ball.';
+}
+
+function isGrounded(answer, fact) {
+  const allowed = new Set((JSON.stringify(fact).match(/\d+(?:\.\d+)?/g) ?? []));
+  const numbers = answer.match(/\d+(?:\.\d+)?/g) ?? [];
+  if (numbers.some((number) => !allowed.has(number))) return false;
+  if (fact && typeof fact === 'object' && fact.name && !answer.includes(fact.name)) return false;
+  return true;
+}
+
+export function createAskService({ matchStore, ai }) {
+  async function ask(matchId, input) {
+    const parsed = questionSchema.safeParse(input);
+    if (!parsed.success) return { status: 400, body: { error: 'Question must be 3 to 300 characters' } };
+    const facts = await matchStore.getFacts(matchId);
+    if (!facts) return { status: 404, body: { error: 'Match not found' } };
+    const intent = classify(parsed.data);
+    if (!intent) return { status: 200, body: { answer: fallback(null, null), grounded: true } };
+    const fact = selectFact(intent, facts);
+    if (fact === null) return { status: 200, body: { answer: fallback(intent, fact), grounded: true } };
+    try {
+      const result = await ai.answer(parsed.data, { intent, fact });
+      if (result.supported && result.answer.trim() && isGrounded(result.answer, fact)) {
+        return { status: 200, body: { answer: result.answer.trim(), grounded: true } };
+      }
+    } catch {
+      // The stored-data fallback keeps match Q&A available during model outages.
+    }
+    return { status: 200, body: { answer: fallback(intent, fact), grounded: true } };
+  }
+
+  return { ask };
+}

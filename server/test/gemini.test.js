@@ -40,4 +40,18 @@ describe('Gemini moderation adapter', () => {
     const result = await provider.commentary({ seq: 8, outcome: '4' });
     assert.equal(result, 'A crisp boundary! Great timing.');
   });
+
+  it('returns a structured, supported match answer', async () => {
+    const provider = createGeminiProvider({
+      apiKey: 'test-key',
+      fetchImpl: async () => ({
+        ok: true,
+        json: async () => ({ candidates: [{ content: { parts: [{ text: '{"answer":"The score is 8 for 0.","supported":true}' }] } }] }),
+      }),
+    });
+    assert.deepEqual(await provider.answer('What is the score?', { score: 8 }), {
+      answer: 'The score is 8 for 0.',
+      supported: true,
+    });
+  });
 });

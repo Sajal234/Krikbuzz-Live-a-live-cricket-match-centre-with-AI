@@ -68,6 +68,45 @@ export function createMatchStore(db) {
     await db.query('UPDATE balls SET commentary = $3 WHERE match_id = $1 AND seq = $2', [matchId, seq, commentary]);
   }
 
+  async function getFacts(matchId) {
+    const match = await db.query(
+      `SELECT m.id, m.home_team, m.away_team, m.innings,
+              COALESCE(SUM(b.total_runs), 0)::int AS runs,
+              COUNT(*) FILTER (WHERE b.is_wicket)::int AS wickets,
+              COUNT(*) FILTER (WHERE b.is_legal)::int AS legal_balls
+       FROM matches m LEFT JOIN balls b ON b.match_id = m.id AND b.innings = m.innings
+       WHERE m.id = $1 GROUP BY m.id`,
+      [matchId],
+    );
+    if (!match.rowCount) return null;
+    const row = match.rows[0];
+    const top = await db.query(
+      `SELECT striker AS name, SUM(batter_runs)::int AS runs
+       FROM balls WHERE match_id = $1 AND innings = $2 AND striker IS NOT NULL
+       GROUP BY striker ORDER BY runs DESC, name ASC LIMIT 1`,
+      [matchId, row.innings],
+    );
+    const latest = await db.query(
+      `SELECT seq, outcome, total_runs, is_wicket FROM balls
+       WHERE match_id = $1 AND innings = $2 ORDER BY seq DESC LIMIT 1`,
+      [matchId, row.innings],
+    );
+    const legalBalls = row.legal_balls;
+    return {
+      matchId: row.id,
+      teams: [row.home_team, row.away_team],
+      innings: row.innings,
+      score: {
+        runs: row.runs,
+        wickets: row.wickets,
+        overs: `${Math.floor(legalBalls / 6)}.${legalBalls % 6}`,
+        runRate: legalBalls === 0 ? 0 : Number((row.runs * 6 / legalBalls).toFixed(2)),
+      },
+      topScorer: top.rows[0] ?? null,
+      lastBall: latest.rows[0] ?? null,
+    };
+  }
+
   async function addBall(matchId, input) {
     const ball = normalizeBall(input);
     const client = await db.connect();
@@ -125,5 +164,5 @@ export function createMatchStore(db) {
     }
   }
 
-  return { listMatches, getBalls, hasMatch, addBall, saveCommentary };
+  return { listMatches, getBalls, hasMatch, addBall, saveCommentary, getFacts };
 }

@@ -51,5 +51,21 @@ export function createGeminiProvider({ apiKey, model = 'gemini-flash-latest', fe
     return result.commentary.replace(/[\r\n]+/g, ' ').trim();
   }
 
-  return { moderate, commentary };
+  async function answer(question, facts) {
+    const result = await generateJson({
+      system: 'Answer only with facts in the supplied JSON. If it does not contain enough information, set supported=false and say you do not have that data. Do not add statistics or names. Return only JSON.',
+      input: JSON.stringify({ question, facts }),
+      schema: {
+        type: 'OBJECT',
+        properties: { answer: { type: 'STRING' }, supported: { type: 'BOOLEAN' } },
+        required: ['answer', 'supported'],
+      },
+    });
+    if (typeof result.answer !== 'string' || typeof result.supported !== 'boolean') {
+      throw new Error('Gemini answer result had an invalid shape');
+    }
+    return result;
+  }
+
+  return { moderate, commentary, answer };
 }

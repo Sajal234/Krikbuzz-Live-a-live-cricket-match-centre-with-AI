@@ -11,7 +11,7 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 | 4. Live delivery | Raw WebSocket `/ws`, one-second fan-out, reconnect replay from `since` | contract/reconnect integration tests; multi-client smoke/load check; regression | Done locally |
 | 5. Predictions | lock on over start, one prediction/fan/over, scoring, leaderboard | lock/duplicate/scoring tests, regression | Done locally |
 | 6. Fan chat | persisted realtime chat, five messages per ten seconds, AI moderation / HTTP 422 | rate-limit/moderation/API tests, regression | Done locally; live Gemini key check pending |
-| 7. AI features | provider-neutral Gemini adapter, per-ball commentary, grounded Q&A/refusal | adapter mock tests, grounding/refusal tests, regression | Commentary done; Q&A next |
+| 7. AI features | provider-neutral Gemini adapter, per-ball commentary, grounded Q&A/refusal | adapter mock tests, grounding/refusal tests, regression | Done locally; live generation check pending |
 | 8. Product polish | responsive match-centre UI, accessibility/loading/empty/error states | browser/e2e checks, responsive smoke, full regression | Planned |
 | 9. Bonus and scale | innings summary; one explicit bonus feature; optional Redis pub/sub only if core is done | live demo checks; scale/reconnect checks if G1 is attempted | Planned |
 | 10. Submission | deployment, README/architecture/AI usage log, smoke checks and walkthrough prep | public repo and live URL work in clean browser; final test suite | Planned |
@@ -64,4 +64,10 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 
 - Goal: generate one short commentary line from each ball event without delaying ball delivery.
 - Results: balls broadcast immediately; Gemini commentary runs asynchronously, is persisted, then broadcast as a separate WebSocket event. Mocked provider tests and the full regression suite passed (20 tests); lint and build passed. Live model generation is returning HTTP 503, so external model availability remains unverified.
+- Commit: pending.
+
+### Sprint 7b: grounded match Q&A
+
+- Goal: answer match questions from PostgreSQL facts, reject unsupported question types, and prevent model-added numbers from reaching fans.
+- Results: `/api/matches/:id/ask` retrieves score/top-scorer/last-ball facts; supported questions use the AI adapter and answers are checked against those facts, with deterministic fallback. Unknown question types are refused. Targeted Q&A/Gemini tests passed (5); the full regression suite passed immediately before the last adapter test was added (21 tests). Lint and build passed. Live Gemini generation remains HTTP 503.
 - Commit: pending.
