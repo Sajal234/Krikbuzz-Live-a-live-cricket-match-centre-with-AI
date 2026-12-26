@@ -225,6 +225,12 @@ export function createMatchStore(db) {
        GROUP BY striker HAVING SUM(batter_runs) > 0 ORDER BY runs DESC, name ASC LIMIT 1`,
       [matchId, row.innings, row.cycle],
     );
+    const matchTop = await db.query(
+      `SELECT striker AS name, SUM(batter_runs)::int AS runs, BOOL_OR(is_wicket) AS dismissed
+       FROM balls WHERE match_id = $1 AND cycle = $2 AND striker IS NOT NULL
+       GROUP BY striker HAVING SUM(batter_runs) > 0 ORDER BY runs DESC, name ASC LIMIT 1`,
+      [matchId, row.cycle],
+    );
     const topBowler = await db.query(
       `SELECT bowler AS name, COUNT(*) FILTER (WHERE is_wicket)::int AS wickets
        FROM balls WHERE match_id = $1 AND innings = $2 AND cycle = $3 AND bowler IS NOT NULL
@@ -250,6 +256,7 @@ export function createMatchStore(db) {
         runRate: legalBalls === 0 ? 0 : Number((row.runs * 6 / legalBalls).toFixed(2)),
       },
       topScorer: top.rows[0] ?? null,
+      matchTopScorer: matchTop.rows[0] ?? null,
       topBowler: topBowler.rows[0] ?? null,
       currentBatters: [row.current_striker, row.current_non_striker].filter(Boolean),
       lastBall: latest.rows[0] ?? null,

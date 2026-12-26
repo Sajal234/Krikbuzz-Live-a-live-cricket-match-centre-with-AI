@@ -7,7 +7,7 @@ The backend chooses its provider through `AI_PROVIDER` and keeps keys in server 
 | Feature | Data sent to model | Model output | Checks and fallback |
 |---|---|---|---|
 | Ball commentary | One persisted ball event: wicket/extra/run outcome | One short line selected randomly from four hard-coded options for that outcome | No model call. The line is saved and broadcast immediately, so commentary has no provider latency or outage dependency. |
-| Ask the match | A question plus exact SQL-derived score/player facts | JSON answer and support flag | Direct fact handlers answer common score/current batter/highest scorer/wicket-taker questions. Other answers are checked against supplied data; unsupported questions are refused and invented numbers are rejected. |
+| Ask the match | A question plus exact SQL-derived score/player facts | JSON answer and support flag | Direct fact handlers answer common score/current batter/current-innings scorer/match-wide scorer/wicket-taker questions. Match-wide scorer totals span both innings of the active cycle. Other answers are checked against supplied data; unsupported questions are refused and invented numbers are rejected. |
 | Chat moderation | Proposed chat text | JSON allow/block decision | Runs before persistence/broadcast. Provider timeout/error uses a small explicit-abuse fallback; the API still enforces five messages per ten seconds. |
 | Innings summary | Final score, top scorer, top wicket-taker, and highest-scoring over from stored balls | Exactly three highlight strings | Shape, numeric tokens, and key player names are checked. Invalid output or provider failure selects deterministic scorecard text. |
 

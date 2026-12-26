@@ -8,10 +8,14 @@ function classify(question) {
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
   if (/most wicket|wicket taker|most dismissals|best bowler/.test(text)) return 'topBowler';
-  if (/\b(?:top|highest|leading)\s+(?:run\s+)?(?:scorer|scorers|batter|batters|batsman|batsmen)\b/.test(text)
+  const asksTopScorer = /\b(?:top|highest|leading)\s+(?:run\s+)?(?:scorer|scorers|batter|batters|batsman|batsmen)\b/.test(text)
     || /\bmost\s+runs\b/.test(text)
     || /\bwho\s+(?:has\s+)?scored\s+(?:the\s+)?(?:most|highest)(?:\s+runs?)?\b/.test(text)
-    || /\bwhich\s+(?:batter|batsman)\s+(?:has\s+)?(?:scored\s+)?(?:the\s+)?most\b/.test(text)) return 'topScorer';
+    || /\bwhich\s+(?:batter|batsman)\s+(?:has\s+)?(?:scored\s+)?(?:the\s+)?most\b/.test(text);
+  if (asksTopScorer) {
+    if (/\b(?:in|of)\s+(?:the\s+)?(?:match|game)\b|\bmatch\s+(?:top|highest|leading)\b/.test(text)) return 'matchTopScorer';
+    return 'topScorer';
+  }
   if (/\bwho\s+(?:is\s+|are\s+)?(?:the\s+)?current\s+batters?\b/.test(text)
     || /\bcurrent\s+batters?\b/.test(text)
     || /\bwho\s+(?:is\s+|are\s+)?(?:currently\s+|right\s+now\s+|now\s+)?(?:batting|on\s+strike|at\s+the\s+crease|at\s+the\s+wicket)(?:\s+(?:right\s+)?now)?\b/.test(text)
@@ -27,6 +31,7 @@ function classify(question) {
 
 function selectFact(intent, facts) {
   if (intent === 'topScorer') return facts.topScorer;
+  if (intent === 'matchTopScorer') return facts.matchTopScorer;
   if (intent === 'topBowler') return facts.topBowler;
   if (intent === 'currentBatters') return facts.currentBatters;
   if (intent === 'lastBall') return facts.lastBall;
@@ -38,7 +43,7 @@ function selectFact(intent, facts) {
 }
 
 function fallback(intent, fact) {
-  if (intent === 'topScorer') return fact
+  if (intent === 'topScorer' || intent === 'matchTopScorer') return fact
     ? `${fact.name} is top scorer with ${fact.runs} runs and is ${fact.dismissed ? 'dismissed' : 'not out'}.`
     : 'No batter has scored a run in this innings yet.';
   if (intent === 'topBowler') return fact ? `${fact.name} has taken the most wickets with ${fact.wickets}.` : 'No bowler has taken a wicket in this innings yet.';
@@ -68,7 +73,7 @@ export function createAskService({ matchStore, ai }) {
     const intent = classify(parsed.data);
     if (!intent) return { status: 200, body: { answer: fallback(null, null), grounded: true } };
     const fact = selectFact(intent, facts);
-    if (['topScorer', 'topBowler', 'currentBatters'].includes(intent)) {
+  if (['topScorer', 'matchTopScorer', 'topBowler', 'currentBatters'].includes(intent)) {
       return { status: 200, body: { answer: fallback(intent, fact), grounded: true } };
     }
     if (fact === null) return { status: 200, body: { answer: fallback(intent, fact), grounded: true } };

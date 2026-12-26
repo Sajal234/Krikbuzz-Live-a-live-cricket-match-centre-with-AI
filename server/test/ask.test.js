@@ -47,6 +47,18 @@ describe('Ask the match (grounded PostgreSQL integration)', { skip: !canConnect 
       const highest = await request(app).post(`/api/matches/${matchId}/ask`).send({ question: 'Who scored highest?' });
       assert.equal(highest.body.answer, 'Asha Rao is top scorer with 8 runs and is dismissed.');
 
+      await db.query(
+        `INSERT INTO balls
+           (match_id, seq, innings, cycle, over_number, batter_runs, extra_runs, total_runs,
+            is_wicket, is_legal, outcome, striker, bowler)
+         VALUES ($1, 4, 2, 1, 1, 6, 0, 6, false, true, '6', 'C Dutt', 'B Kumar'),
+                ($1, 5, 2, 1, 1, 6, 0, 6, false, true, '6', 'C Dutt', 'B Kumar')`,
+        [matchId],
+      );
+      const matchHighest = await request(app).post(`/api/matches/${matchId}/ask`)
+        .send({ question: 'Who is the highest scorer of the match?' });
+      assert.equal(matchHighest.body.answer, 'C Dutt is top scorer with 12 runs and is not out.');
+
       const batters = await request(app).post(`/api/matches/${matchId}/ask`).send({ question: 'Who are the current batters?' });
       assert.equal(batters.body.answer, 'B Kumar and Asha Rao are at the crease.');
 

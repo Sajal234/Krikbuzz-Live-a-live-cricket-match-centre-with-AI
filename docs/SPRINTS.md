@@ -150,6 +150,12 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 - Results: fixed WebSocket replay deduplication so a commentary event that shares its ball's sequence number is delivered after the ball instead of being discarded. The latest-ball card now shows the outcome badge beside its one-line commentary. Added a regression test for ball → same-sequence commentary → next ball ordering; full regression passed (46 tests, 0 skipped), lint and production build passed.
 - Commit: pending.
 
+### Sprint 21: match-wide highest scorer answers
+
+- Goal: distinguish current-innings top scorer questions from match-wide highest scorer questions.
+- Results: Ask the match now aggregates batter runs across both innings in the active cycle for explicitly match-scoped questions, while unscoped scorer questions continue to report the current innings. Added a Neon integration regression with different winners in innings one and two. Targeted integration and full regression passed (46 tests, 0 skipped); lint and production build passed.
+- Commit: pending.
+
 ### Data integrity follow-up: T20 innings and grounded scorer data
 
 - Goal: stop the demo score at valid T20 innings boundaries and make top-scorer answers available from stored ball events.
