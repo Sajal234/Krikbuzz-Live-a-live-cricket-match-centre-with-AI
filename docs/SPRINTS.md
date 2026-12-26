@@ -100,7 +100,7 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 
 - Goal: answer current-batter and highest-scorer questions from stored facts across common phrasing, and use a currently available Gemini model for other AI answers.
 - Results: added deterministic intent matches for “Who are the current batters?”, “Who's batting now?”, and “Who scored highest?”; these routes bypass Gemini. Live API checks returned current batter and top scorer facts from PostgreSQL. The app default/local model is `gemini-3.5-flash-lite`, which returned one structured response during a live check; later calls to it returned 503, while `gemini-3.8-flash` returned 429. Full regression passed (35 tests); lint and build passed.
-- Commit: pending.
+- Commit: `4dd333a`.
 
 ### Data integrity follow-up: T20 innings and grounded scorer data
 
