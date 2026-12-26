@@ -22,10 +22,10 @@ Mobile-first live cricket centre with fan/admin auth; simulated always-live `dem
 
 - User supplied repo: `https://github.com/Sajal234/Krikbuzz-Live-a-live-cricket-match-centre-with-AI.git`.
 - Local path: `/Users/sajal/Study/Projects/Krikbuzz`.
-- Vite React JavaScript scaffold and Express API exist. PostgreSQL schema/database adapter, auth routes, demo match, ball sequence store, cricket score calculator, 3-second simulator, match history endpoints, raw WebSocket fan-out/replay, prediction locking/scoring, leaderboard, persistent chat, rate limits, and Gemini moderation adapter are implemented.
+- Vite React JavaScript scaffold and Express API exist. PostgreSQL schema/database adapter, auth routes, demo match, ball sequence store, cricket score calculator, 3-second simulator, match history endpoints, raw WebSocket fan-out/replay, prediction locking/scoring, leaderboard, persistent chat, rate limits, Gemini moderation, and async per-ball commentary are implemented.
 - `origin` points to the user-supplied GitHub repository. `.env` is local and ignored; it contains the user's Neon URL and a locally generated JWT secret. Never read or print it in outputs.
 - Neon connectivity and schema migration succeeded. Current tests include live PostgreSQL integration.
-- Current checks: full `npm test` (19 passed, 0 skipped, including Neon, WebSocket, prediction, chat, and mocked Gemini checks); targeted Gemini test rerun (2 passed); `npm run lint` and `npm run build` passed; `npm run db:migrate` succeeded. Real Gemini call remains unverified until `GEMINI_API_KEY` is set.
+- Current checks: full `npm test` (20 passed, 0 skipped, including Neon integration and mocked AI checks); `npm run lint` and `npm run build` passed; `npm run db:migrate` succeeded. Gemini API key can list models, but generation requests returned HTTP 503.
 
 ## Work protocol
 
@@ -46,4 +46,4 @@ Mobile-first live cricket centre with fan/admin auth; simulated always-live `dem
 
 ## Current next action
 
-Commit and push sprint 6. Next implement per-ball AI commentary and grounded match Q&A, then polish the client UI.
+Commit and push the commentary slice. Then implement grounded match Q&A and refusal behavior.

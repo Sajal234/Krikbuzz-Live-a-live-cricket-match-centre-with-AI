@@ -9,6 +9,7 @@ import { createAiProvider } from './ai/index.js';
 
 const config = loadConfig();
 const db = config.DATABASE_URL ? createDb(config.DATABASE_URL) : null;
+const matchStore = db ? createMatchStore(db) : null;
 const ai = createAiProvider();
 let realtime;
 const server = createServer(createApp({
@@ -17,9 +18,15 @@ const server = createServer(createApp({
   ai,
   broadcast: (matchId, event) => realtime?.broadcast(matchId, event),
 }));
-realtime = db ? attachRealtime(server, createMatchStore(db)) : null;
-const stopSimulator = db ? startDemoSimulator(createMatchStore(db), {
-  onBall: (matchId, ball) => realtime.broadcast(matchId, ball),
+realtime = db ? attachRealtime(server, matchStore) : null;
+const stopSimulator = db ? startDemoSimulator(matchStore, {
+  onBall: (matchId, ball) => {
+    realtime.broadcast(matchId, ball);
+    ai.commentary(ball).then(async (text) => {
+      await matchStore.saveCommentary(matchId, ball.seq, text);
+      realtime.broadcast(matchId, { type: 'commentary', seq: ball.seq, text });
+    }).catch(() => console.error('AI commentary unavailable for ball', ball.seq));
+  },
 }) : () => {};
 
 server.listen(config.PORT, () => {

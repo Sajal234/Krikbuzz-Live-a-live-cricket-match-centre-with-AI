@@ -28,4 +28,16 @@ describe('Gemini moderation adapter', () => {
     const provider = createGeminiProvider({ apiKey: '' });
     await assert.rejects(provider.moderate('hello'), /API key is not configured/);
   });
+
+  it('creates a one-line commentary from a ball event', async () => {
+    const provider = createGeminiProvider({
+      apiKey: 'test-key',
+      fetchImpl: async () => ({
+        ok: true,
+        json: async () => ({ candidates: [{ content: { parts: [{ text: '{"commentary":"A crisp boundary!\\nGreat timing."}' }] } }] }),
+      }),
+    });
+    const result = await provider.commentary({ seq: 8, outcome: '4' });
+    assert.equal(result, 'A crisp boundary! Great timing.');
+  });
 });

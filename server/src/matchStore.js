@@ -12,6 +12,7 @@ function toBall(row) {
     wicket: row.is_wicket,
     legal: row.is_legal,
     outcome: row.outcome,
+    commentary: row.commentary,
     striker: row.striker,
     bowler: row.bowler,
     createdAt: row.created_at,
@@ -51,7 +52,7 @@ export function createMatchStore(db) {
   async function getBalls(matchId, since = 0) {
     const result = await db.query(
       `SELECT seq, innings, over_number, batter_runs, extra_runs, extra_type, total_runs,
-              is_wicket, is_legal, outcome, striker, bowler, created_at
+              is_wicket, is_legal, outcome, striker, bowler, commentary, created_at
        FROM balls WHERE match_id = $1 AND seq > $2 ORDER BY seq ASC`,
       [matchId, since],
     );
@@ -61,6 +62,10 @@ export function createMatchStore(db) {
   async function hasMatch(matchId) {
     const result = await db.query('SELECT 1 FROM matches WHERE id = $1', [matchId]);
     return result.rowCount > 0;
+  }
+
+  async function saveCommentary(matchId, seq, commentary) {
+    await db.query('UPDATE balls SET commentary = $3 WHERE match_id = $1 AND seq = $2', [matchId, seq, commentary]);
   }
 
   async function addBall(matchId, input) {
@@ -90,7 +95,7 @@ export function createMatchStore(db) {
                             total_runs, is_wicket, is_legal, outcome, striker, bowler)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
          RETURNING seq, innings, over_number, batter_runs, extra_runs, extra_type, total_runs,
-                   is_wicket, is_legal, outcome, striker, bowler, created_at`,
+                   is_wicket, is_legal, outcome, striker, bowler, commentary, created_at`,
         [matchId, seq, match.rows[0].innings, overNumber, ball.batterRuns, ball.extraRuns, ball.extraType,
           ball.totalRuns, ball.wicket, ball.legal, ball.outcome, ball.striker, ball.bowler],
       );
@@ -120,5 +125,5 @@ export function createMatchStore(db) {
     }
   }
 
-  return { listMatches, getBalls, hasMatch, addBall };
+  return { listMatches, getBalls, hasMatch, addBall, saveCommentary };
 }
