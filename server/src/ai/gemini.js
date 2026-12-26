@@ -1,4 +1,4 @@
-export function createGeminiProvider({ apiKey, model = 'gemini-3.8-flash', fetchImpl = fetch }) {
+export function createGeminiProvider({ apiKey, model = 'gemini-flash-latest', fetchImpl = fetch }) {
   async function moderate(text) {
     if (!apiKey) throw new Error('Gemini API key is not configured');
     const response = await fetchImpl(
