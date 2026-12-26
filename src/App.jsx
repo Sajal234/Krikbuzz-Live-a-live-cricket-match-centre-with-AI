@@ -138,6 +138,7 @@ function App() {
   useEffect(() => { chatEnd.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) }, [messages])
 
   const overLabel = useMemo(() => `${match?.score?.overs ?? '0.0'} overs`, [match])
+  const visibleBalls = useMemo(() => balls.filter((ball) => ball.cycle === match?.cycle), [balls, match?.cycle])
 
   async function submitAuth(event) {
     event.preventDefault()
@@ -233,11 +234,11 @@ function App() {
         {!match && !error && <div className="empty-card">No match is available yet. Start the API service and refresh.</div>}
         {match && <>
           <section className="score-card" aria-label="Live scoreboard">
-            <div className="score-topline"><div><span className="live-pill"><i /> LIVE</span><span className="match-format">T20 · INNINGS {match.innings || 1}</span></div><span className="match-id">MATCH / {match.id.toUpperCase()}</span></div>
+            <div className="score-topline"><div><span className="live-pill"><i /> LIVE</span><span className="match-format">T20 · INNINGS {match.innings || 1} · DEMO CYCLE {match.cycle || 1}</span></div><span className="match-id">MATCH / {match.id.toUpperCase()}</span></div>
             <div className="teams-row">
-              <div className="team-block"><span className="team-badge blue">{match.homeTeam?.slice(0, 2).toUpperCase()}</span><div><strong>{match.homeTeam}</strong><small>Batting</small></div></div>
+              <div className="team-block"><span className="team-badge blue">{match.homeTeam?.slice(0, 2).toUpperCase()}</span><div><strong>{match.homeTeam}</strong><small>{match.battingTeam === match.homeTeam ? 'Batting' : 'Bowled'}</small></div></div>
               <div className="main-score"><strong>{match.score?.runs ?? 0}<span>/</span>{match.score?.wickets ?? 0}</strong><span>{overLabel} <b>·</b> CRR {Number(match.score?.runRate || 0).toFixed(2)}</span></div>
-              <div className="team-block away"><span className="team-badge coral">{match.awayTeam?.slice(0, 2).toUpperCase()}</span><div><strong>{match.awayTeam}</strong><small>Yet to bat</small></div></div>
+              <div className="team-block away"><span className="team-badge coral">{match.awayTeam?.slice(0, 2).toUpperCase()}</span><div><strong>{match.awayTeam}</strong><small>{match.battingTeam === match.awayTeam ? 'Batting' : match.innings === 1 ? 'Yet to bat' : 'Bowled'}</small></div></div>
             </div>
             <div className="score-footer"><span>Ball-by-ball updates are live</span><span>Sequence <b>#{lastSeq}</b></span></div>
           </section>
@@ -246,10 +247,10 @@ function App() {
             <div className="left-column">
               <section className="panel feed-panel">
                 <div className="panel-heading"><div><p className="eyebrow">EVERY BALL COUNTS</p><h2>Ball-by-ball</h2></div><span className="subtle">Newest first</span></div>
-                {balls.length ? <div className="ball-list">{[...balls].reverse().map((ball) => (
+                {visibleBalls.length ? <div className="ball-list">{[...visibleBalls].reverse().map((ball) => (
                   <article className="ball-row" key={ball.seq}>
                     <span className={`ball-outcome ${ball.wicket ? 'wicket' : ''}`}>{ball.outcome}</span>
-                    <div className="ball-copy"><strong>{ball.wicket ? 'Wicket!' : ball.totalRuns === 4 ? 'Boundary' : ball.totalRuns === 6 ? 'Six!' : `${ball.totalRuns} run${ball.totalRuns === 1 ? '' : 's'}`}</strong><span>{ball.extraType ? `${ball.extraType.replace('_', ' ')} · ` : ''}Over {ball.over || 1} · ball {ball.seq}</span>{ball.commentary && <p className="commentary">✦ {ball.commentary}</p>}</div>
+                    <div className="ball-copy"><strong>{ball.wicket ? 'Wicket!' : ball.totalRuns === 4 ? 'Boundary' : ball.totalRuns === 6 ? 'Six!' : `${ball.totalRuns} run${ball.totalRuns === 1 ? '' : 's'}`}</strong><span>{ball.striker ? `${ball.striker} · ` : ''}{ball.extraType ? `${ball.extraType.replace('_', ' ')} · ` : ''}Cycle {ball.cycle || 1}, innings {ball.innings || 1} · over {ball.over || 1}</span>{ball.commentary && <p className="commentary">✦ {ball.commentary}</p>}</div>
                     <small className="ball-seq">#{ball.seq}</small>
                   </article>
                 ))}</div> : <div className="empty-state">Waiting for the first ball…</div>}

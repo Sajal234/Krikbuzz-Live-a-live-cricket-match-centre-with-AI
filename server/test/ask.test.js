@@ -38,6 +38,17 @@ describe('Ask the match (grounded PostgreSQL integration)', { skip: !canConnect 
       assert.equal(scorer.body.answer, 'Asha Rao leads with 8 runs.');
       assert.equal(scorer.body.grounded, true);
 
+      const fallbackApp = createApp({
+        db,
+        jwtSecret: process.env.JWT_SECRET,
+        ai: { answer: async () => { throw new Error('model unavailable'); } },
+      });
+      const storedScorer = await request(fallbackApp)
+        .post(`/api/matches/${matchId}/ask`)
+        .send({ question: 'Who has the most runs?' });
+      assert.equal(storedScorer.status, 200);
+      assert.equal(storedScorer.body.answer, 'Asha Rao is top scorer with 8 runs.');
+
       const score = await request(app).post(`/api/matches/${matchId}/ask`).send({ question: 'What is the score?' });
       assert.equal(score.status, 200);
       assert.equal(score.body.answer, 'The score is 8 runs for 0 wickets.');

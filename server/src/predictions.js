@@ -18,7 +18,7 @@ export function createPredictionStore(db) {
     try {
       await client.query('BEGIN');
       const match = await client.query(
-        'SELECT innings, current_over, over_started FROM matches WHERE id = $1 FOR UPDATE',
+        'SELECT innings, cycle, current_over, over_started FROM matches WHERE id = $1 FOR UPDATE',
         [matchId],
       );
       if (!match.rowCount) {
@@ -35,16 +35,16 @@ export function createPredictionStore(db) {
         return { status: 409, body: { error: 'Predictions are locked for this over' } };
       }
       const result = await client.query(
-        `INSERT INTO predictions (match_id, user_id, innings, over_number, bucket)
-         VALUES ($1, $2, $3, $4, $5)
-         RETURNING id, match_id, user_id, innings, over_number, bucket, points`,
-        [matchId, userId, innings, over, bucket],
+        `INSERT INTO predictions (match_id, user_id, innings, cycle, over_number, bucket)
+         VALUES ($1, $2, $3, $4, $5, $6)
+         RETURNING id, match_id, user_id, innings, cycle, over_number, bucket, points`,
+        [matchId, userId, innings, state.cycle, over, bucket],
       );
       await client.query('COMMIT');
       const row = result.rows[0];
       return {
         status: 201,
-        body: { prediction: { id: row.id, matchId: row.match_id, innings: row.innings, over: row.over_number, bucket: row.bucket, points: row.points } },
+        body: { prediction: { id: row.id, matchId: row.match_id, innings: row.innings, cycle: row.cycle, over: row.over_number, bucket: row.bucket, points: row.points } },
       };
     } catch (error) {
       await client.query('ROLLBACK');

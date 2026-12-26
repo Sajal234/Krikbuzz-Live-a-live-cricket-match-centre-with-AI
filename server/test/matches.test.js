@@ -50,4 +50,89 @@ describe('match and ball API (PostgreSQL integration)', { skip: !canConnect }, (
       await db.query('DELETE FROM matches WHERE id = $1', [id]);
     }
   });
+
+  it('starts the next T20 innings at 20 overs instead of allowing a 21st', async () => {
+    const id = `t20-limit-${randomUUID()}`;
+    const store = createMatchStore(db);
+    await db.query(
+      "INSERT INTO matches (id, home_team, away_team, status) VALUES ($1, 'Alpha', 'Beta', 'live')",
+      [id],
+    );
+    try {
+      await db.query(
+        `INSERT INTO balls (match_id, seq, innings, cycle, over_number, total_runs, is_legal, outcome)
+         SELECT $1, seq, 1, 1, CEIL(seq / 6.0)::int, 0, true, '0' FROM generate_series(1, 119) AS seq`,
+        [id],
+      );
+      await db.query('UPDATE matches SET last_seq = 119, current_over = 20, over_legal_balls = 5 WHERE id = $1', [id]);
+
+      const lastBall = await store.addBall(id, { batterRuns: 1, striker: 'Aarav Mehta', bowler: 'Veer Singh' });
+      const current = (await store.listMatches()).find((match) => match.id === id);
+
+      assert.equal(lastBall.innings, 1);
+      assert.equal(lastBall.over, 20);
+      assert.equal(current.innings, 2);
+      assert.equal(current.cycle, 1);
+      assert.equal(current.currentOver, 1);
+      assert.deepEqual(current.score, { runs: 0, wickets: 0, legalBalls: 0, overs: '0.0', runRate: 0 });
+    } finally {
+      await db.query('DELETE FROM matches WHERE id = $1', [id]);
+    }
+  });
+
+  it('ends an innings immediately on the tenth wicket', async () => {
+    const id = `wicket-limit-${randomUUID()}`;
+    const store = createMatchStore(db);
+    await db.query(
+      "INSERT INTO matches (id, home_team, away_team, status) VALUES ($1, 'Alpha', 'Beta', 'live')",
+      [id],
+    );
+    try {
+      await db.query(
+        `INSERT INTO balls (match_id, seq, innings, cycle, over_number, is_wicket, total_runs, is_legal, outcome)
+         SELECT $1, seq, 1, 1, CEIL(seq / 6.0)::int, seq <= 9, 0, true, CASE WHEN seq <= 9 THEN 'W' ELSE '0' END
+         FROM generate_series(1, 55) AS seq`,
+        [id],
+      );
+      await db.query('UPDATE matches SET last_seq = 55, current_over = 10, over_legal_balls = 5 WHERE id = $1', [id]);
+
+      await store.addBall(id, { wicket: true, striker: 'Aarav Mehta', bowler: 'Veer Singh' });
+      const current = (await store.listMatches()).find((match) => match.id === id);
+
+      assert.equal(current.innings, 2);
+      assert.equal(current.score.wickets, 0);
+      assert.equal(current.currentOver, 1);
+    } finally {
+      await db.query('DELETE FROM matches WHERE id = $1', [id]);
+    }
+  });
+
+  it('loops a completed second T20 innings into a new demo cycle', async () => {
+    const id = `cycle-limit-${randomUUID()}`;
+    const store = createMatchStore(db);
+    await db.query(
+      "INSERT INTO matches (id, home_team, away_team, status, innings, cycle) VALUES ($1, 'Alpha', 'Beta', 'live', 2, 7)",
+      [id],
+    );
+    try {
+      await db.query(
+        `INSERT INTO balls (match_id, seq, innings, cycle, over_number, total_runs, is_legal, outcome)
+         SELECT $1, seq, 2, 7, CEIL(seq / 6.0)::int, 0, true, '0' FROM generate_series(1, 119) AS seq`,
+        [id],
+      );
+      await db.query('UPDATE matches SET last_seq = 119, current_over = 20, over_legal_balls = 5 WHERE id = $1', [id]);
+
+      const finalBall = await store.addBall(id, { batterRuns: 2, striker: 'Aarav Mehta', bowler: 'Veer Singh' });
+      const current = (await store.listMatches()).find((match) => match.id === id);
+
+      assert.equal(finalBall.innings, 2);
+      assert.equal(finalBall.cycle, 7);
+      assert.equal(current.innings, 1);
+      assert.equal(current.cycle, 8);
+      assert.equal(current.currentOver, 1);
+      assert.equal(current.battingTeam, 'Alpha');
+    } finally {
+      await db.query('DELETE FROM matches WHERE id = $1', [id]);
+    }
+  });
 });

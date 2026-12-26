@@ -16,7 +16,7 @@ React + Vite client
                     └─ PostgreSQL
 ```
 
-Start with one long-running backend instance. The DB is the durable source of truth; the WebSocket sends low-latency notifications and ball events. A reconnect with its last sequence reads all missing persisted balls in order, then receives live events.
+Start with one long-running backend instance. The DB is the durable source of truth; the WebSocket sends low-latency notifications and ball events. A reconnect with its last sequence reads all missing persisted balls in order, then receives live events. T20 demo innings stop after 20 overs or 10 wickets. After innings two, the demo starts a new cycle while keeping one increasing sequence across cycles. Current score and Q&A queries filter to the active cycle and innings; ball history keeps older events for replay.
 
 ## Multiple instances (optional G1)
 
@@ -24,7 +24,7 @@ If two backend instances are added, a client may connect to either one. Persist 
 
 ## AI boundary
 
-Feature code calls a provider-neutral interface (commentary, answer, moderation, summary). Provider modules translate to Gemini or Claude request formats. Keys and provider SDKs remain in the backend. Each call receives only the data it needs. The live score path never awaits AI. Q&A fetches trusted facts first and declines unsupported questions; model JSON/schema validation does not replace factual checks.
+Feature code calls a provider-neutral interface (commentary, answer, moderation, summary). Provider modules translate to Gemini or Claude request formats. Keys and provider SDKs remain in the backend. Each call receives only the data it needs. The live score path never awaits AI. Simulated balls include batter/bowler names so stored scorer aggregates can answer top-scorer questions. Q&A fetches trusted facts first and declines unsupported questions; model JSON/schema validation does not replace factual checks.
 
 ## Contract preservation
 
