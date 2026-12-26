@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import './App.css'
 
 const API = import.meta.env.VITE_API_URL || ''
+const INITIAL_BALL_WINDOW = 80
 const savedUser = () => {
   try { return JSON.parse(localStorage.getItem('krikbuzz-user') || 'null') } catch { return null }
 }
@@ -47,7 +48,12 @@ function App() {
   const [predictionBusy, setPredictionBusy] = useState(false)
   const [leaderboardLoading, setLeaderboardLoading] = useState(false)
   const sequence = useRef(0)
+  const matchSequence = useRef(0)
   const chatEnd = useRef(null)
+
+  useEffect(() => {
+    matchSequence.current = match?.seq ?? 0
+  }, [match?.seq])
 
   useEffect(() => {
     const updateOnline = () => setOnline(navigator.onLine)
@@ -120,14 +126,15 @@ function App() {
     } else if (event.type === 'commentary') {
       setBalls((current) => current.map((ball) => ball.seq === event.seq ? { ...ball, commentary: event.text } : ball))
     } else if (event.type === 'chat' && event.message) {
+      if (event.message.cycle !== undefined && event.message.cycle !== match?.cycle) return
       setMessages((current) => current.some((message) => message.id === event.message.id)
         ? current : [...current, event.message].slice(-80))
     } else if (event.type === 'leaderboard') {
       loadLeaderboard(match?.id)
     } else if (event.type === 'inningsSummary') {
-      setInningsSummary(event.summary)
+      if (event.summary.cycle === match?.cycle) setInningsSummary(event.summary)
     }
-  }, [loadLeaderboard, loadMatches, match?.id])
+  }, [loadLeaderboard, loadMatches, match?.cycle, match?.id])
 
   useEffect(() => {
     if (!match?.id) return undefined
@@ -138,7 +145,7 @@ function App() {
     const loadData = async () => {
       try {
         const [ballData, chatData, summaryData] = await Promise.all([
-          api(`/api/matches/${match.id}/balls?since=0`),
+          api(`/api/matches/${match.id}/balls?since=${Math.max(0, matchSequence.current - INITIAL_BALL_WINDOW)}`),
           api(`/api/matches/${match.id}/chat`),
           api(`/api/matches/${match.id}/summaries`),
         ])
@@ -148,7 +155,7 @@ function App() {
         setLastSeq(sequence.current)
         loadLeaderboard(match.id)
         setMessages(chatData.messages)
-        setInningsSummary(summaryData.summaries[0] || null)
+        setInningsSummary(summaryData.summaries.find((summary) => summary.cycle === match.cycle) || null)
       } catch (err) {
         if (active && navigator.onLine) setError(err.message)
       }
@@ -177,12 +184,13 @@ function App() {
       clearTimeout(retryTimer)
       socket?.close()
     }
-  }, [match?.id, applyEvent, loadLeaderboard])
+  }, [match?.id, match?.cycle, applyEvent, loadLeaderboard])
 
   useEffect(() => { chatEnd.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) }, [messages])
 
   const overLabel = useMemo(() => `${match?.score?.overs ?? '0.0'} overs`, [match])
   const visibleBalls = useMemo(() => balls.filter((ball) => ball.cycle === match?.cycle), [balls, match?.cycle])
+  const latestBall = visibleBalls.at(-1)
 
   async function submitAuth(event) {
     event.preventDefault()
@@ -288,6 +296,11 @@ function App() {
               <div className="team-block away"><span className="team-badge coral">{match.awayTeam?.slice(0, 2).toUpperCase()}</span><div><strong>{match.awayTeam}</strong><small>{match.battingTeam === match.awayTeam ? 'Batting' : match.innings === 1 ? 'Yet to bat' : 'Bowled'}</small></div></div>
             </div>
             <div className="score-footer"><span>Ball-by-ball updates are live</span><span>Sequence <b>#{lastSeq}</b></span></div>
+          </section>
+
+          <section className="latest-commentary" aria-label="Latest ball commentary" aria-live="polite" aria-atomic="true">
+            <div className="latest-commentary-label"><span className="live-dot" /><span>LIVE COMMENTARY</span>{latestBall && <small>OVER {latestBall.over || 1} · BALL #{latestBall.seq}</small>}</div>
+            <p>{latestBall?.commentary || 'Commentary for the latest ball is arriving…'}</p>
           </section>
 
           {inningsSummary && <section className="panel innings-summary" aria-label="Latest innings summary" aria-live="polite">

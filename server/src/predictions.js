@@ -65,7 +65,7 @@ export function createPredictionStore(db) {
       `SELECT u.id, u.name, COALESCE(SUM(p.points), 0)::int AS points,
               COUNT(p.id) FILTER (WHERE p.points = 10)::int AS exact_predictions
        FROM users u JOIN predictions p ON p.user_id = u.id
-       WHERE p.match_id = $1
+       WHERE p.match_id = $1 AND p.cycle = (SELECT cycle FROM matches WHERE id = $1)
        GROUP BY u.id ORDER BY points DESC, exact_predictions DESC, u.name ASC`,
       [matchId],
     );

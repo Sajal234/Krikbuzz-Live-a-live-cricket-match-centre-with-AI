@@ -37,9 +37,9 @@ export function createChatService({ db, ai, broadcast = () => {}, now = Date.now
     }
 
     const result = await db.query(
-      `INSERT INTO chat_messages (match_id, user_id, text)
-       SELECT $1, u.id, $3 FROM users u WHERE u.id = $2
-       RETURNING id, match_id, user_id, text, created_at`,
+      `INSERT INTO chat_messages (match_id, user_id, cycle, text)
+       SELECT m.id, u.id, m.cycle, $3 FROM users u JOIN matches m ON m.id = $1 WHERE u.id = $2
+       RETURNING id, match_id, user_id, cycle, text, created_at`,
       [matchId, userId, parsed.data.text],
     );
     if (!result.rowCount) return { status: 404, body: { error: 'User not found' } };
@@ -49,6 +49,7 @@ export function createChatService({ db, ai, broadcast = () => {}, now = Date.now
       id: row.id,
       matchId: row.match_id,
       userId: row.user_id,
+      cycle: row.cycle,
       name: user.rows[0].name,
       text: row.text,
       createdAt: row.created_at,
@@ -59,15 +60,17 @@ export function createChatService({ db, ai, broadcast = () => {}, now = Date.now
 
   async function history(matchId, limit = 50) {
     const result = await db.query(
-      `SELECT c.id, c.match_id, c.user_id, u.name, c.text, c.created_at
+      `SELECT c.id, c.match_id, c.user_id, c.cycle, u.name, c.text, c.created_at
        FROM chat_messages c JOIN users u ON u.id = c.user_id
-       WHERE c.match_id = $1 ORDER BY c.created_at DESC LIMIT $2`,
+       WHERE c.match_id = $1 AND c.cycle = (SELECT cycle FROM matches WHERE id = $1)
+       ORDER BY c.created_at DESC LIMIT $2`,
       [matchId, limit],
     );
     return result.rows.reverse().map((row) => ({
       id: row.id,
       matchId: row.match_id,
       userId: row.user_id,
+      cycle: row.cycle,
       name: row.name,
       text: row.text,
       createdAt: row.created_at,

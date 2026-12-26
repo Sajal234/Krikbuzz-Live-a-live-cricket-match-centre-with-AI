@@ -25,12 +25,12 @@ React + Vite client
 | `matches` | Teams, current innings/cycle, batter state, and latest sequence | The demo has one `demo` row and a single simulator producer. |
 | `balls` | Every persisted delivery and the ball-level player/score facts | Primary key `(match_id, seq)` makes sequence unique and replayable. Innings/cycle/over are stored with each ball. |
 | `predictions` | One fan's bucket choice for one over | Unique `(match_id, user_id, cycle, innings, over_number)`; points set when the over completes. |
-| `chat_messages` | Accepted match chat | Stored only after moderation and rate-limit checks. |
+| `chat_messages` | Accepted match chat | Stored only after moderation and rate-limit checks; `cycle` partitions each new demo session while preserving history. |
 | `innings_summaries` | Three validated highlights and final score per innings | Unique `(match_id, cycle, innings)` makes summary creation idempotent. |
 
 The schema is in `server/db/schema.sql` and `server/db/match-schema.sql`; `npm run db:migrate` applies both idempotently.
 
-Start with one long-running backend instance. The DB is the durable source of truth; the WebSocket sends low-latency notifications and ball events. A reconnect with its last sequence reads all missing persisted balls in order, then receives live events. T20 demo innings stop after 20 overs or 10 wickets. After innings two, the demo starts a new cycle while keeping one increasing sequence across cycles. Current score and Q&A queries filter to the active cycle and innings; ball history keeps older events for replay. The demo has two fixed 11-player XIs; striker/non-striker state is persisted, strike rotates on odd runs and over changes, and bowlers rotate by over.
+Start with one long-running backend instance. The DB is the durable source of truth; the WebSocket sends low-latency notifications and ball events. A reconnect with its last sequence reads all missing persisted balls in order, then receives live events. The client initially loads the newest 80 balls for the active feed; reconnect replay still returns every ball after the supplied sequence. T20 demo innings stop after 20 overs or 10 wickets. After innings two, the demo starts a new cycle while keeping one increasing sequence across cycles. Current score, chat, prediction leaderboard, and Q&A queries filter to the active cycle and innings; balls, chat, predictions, and summaries from older cycles stay stored. The demo has two fixed 11-player XIs; striker/non-striker state is persisted, strike rotates on odd runs and over changes, and bowlers rotate by over.
 
 ## Multiple instances (optional G1)
 

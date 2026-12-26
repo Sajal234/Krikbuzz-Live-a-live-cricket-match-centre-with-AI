@@ -84,6 +84,12 @@ describe('predictions API (PostgreSQL integration)', { skip: !canConnect }, () =
       const leaderboard = await request(app).get(`/api/matches/${matchId}/leaderboard`);
       assert.deepEqual(leaderboard.body.leaderboard.map((row) => row.points), [10, 3]);
       assert.equal(leaderboard.body.leaderboard[0].name, 'Predictor 1');
+
+      await db.query('UPDATE matches SET cycle = 2 WHERE id = $1', [matchId]);
+      const newCycleLeaderboard = await request(app).get(`/api/matches/${matchId}/leaderboard`);
+      assert.deepEqual(newCycleLeaderboard.body.leaderboard, []);
+      const retained = await db.query('SELECT COUNT(*)::int AS count FROM predictions WHERE match_id = $1', [matchId]);
+      assert.equal(retained.rows[0].count, 3);
     } finally {
       await db.query('DELETE FROM matches WHERE id = $1', [matchId]);
       await db.query('DELETE FROM users WHERE id = ANY($1::uuid[])', [userIds]);

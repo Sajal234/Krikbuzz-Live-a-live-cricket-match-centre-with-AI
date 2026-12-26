@@ -42,19 +42,21 @@ Mobile-first live cricket centre with fan/admin auth; simulated always-live `dem
 - Store balls durably with monotonically increasing sequence numbers. On reconnect, query missed balls from storage before resuming live updates.
 - In-memory fan-out is acceptable for one instance. Multi-instance fan-out requires shared pub/sub and one simulator producer.
 - Q&A numbers must come from database results. Structured model output validates shape, not factual correctness; validate/limit answers and refuse unsupported questions.
-- The demo uses two hard-coded, distinct 11-player XIs. Batters stay in until dismissed, strike rotates on odd runs/end of over, and bowling changes by over. The demo loops through T20 cycles; each innings stops at 20 overs or 10 wickets. `seq` remains monotonic across innings/cycles. Store cycle on balls/predictions so history stays replayable while the active scoreboard counts only the current innings.
+- The demo uses two hard-coded, distinct 11-player XIs. Batters stay in until dismissed, strike rotates on odd runs/end of over, and bowling changes by over. The demo loops through T20 cycles; each innings stops at 20 overs or 10 wickets. `seq` remains monotonic across innings/cycles. Store cycle on balls, predictions, chat and summaries; retain completed-cycle records in PostgreSQL while the UI shows current-cycle activity.
 - The offline cached scorecard PWA is implemented as a bonus feature. Next bonus candidate: wicket push notifications; G2 innings summary is a low-complexity good-to-have. Avoid G1 until core behavior is stable.
 
 ## Remaining work
 
 1. Done: repeatable 50-client WebSocket delivery latency and reconnect/replay check; latest run measured 6 ms maximum post-publish latency, 50/50 recipients, and ordered reconnect replay.
 2. Done: G2 three-highlight innings summaries are calculated from persisted scorecard facts, optionally phrased by Gemini, checked for unsupported numbers and required player names, persisted once per innings, and shown live and after reload. If Gemini fails or returns ungrounded output, deterministic facts are used.
-3. Deployment configs, `npm start`, exact-origin API CORS, and Render/Vercel setup docs are prepared. Latest regression passed (43 tests, 0 skipped); lint and build passed. Create the actual Render and Vercel services, add the external database and model key in the host dashboards, set the final Vercel origin on Render, then run public-link checks.
+3. Deployment configs, `npm start`, exact-origin API CORS, and Render/Vercel setup docs are prepared. Latest regression passed (46 tests, 0 skipped); lint and build passed. Create the actual Render and Vercel services, add the external database and model key in the host dashboards, set the final Vercel origin on Render, then run public-link checks.
 4. Finish the manual offline-browser check for the PWA and confirm the installed app opens the cached match scorecard. Automated service-worker tests pass; manual check steps are documented because browser access was unavailable in this session.
 5. Walkthrough outline, AI usage log, data model, deployment trade-offs, and three-line project description are documented; rehearse them and make sure the participant can explain each decision.
 
 ## Latest change after Sprint 16
 
 - Fixed innings summary card contrast after browser review: `.panel` had overridden the card background, making its pale text nearly invisible. The card now explicitly wins the shared panel style and uses higher-contrast highlight text.
-- Added four randomized hard-coded lines for wickets, wides, no-balls, 0–6 batter runs, and other totals. Each ball gets its fallback saved and broadcast immediately; a successful Gemini response may replace it later. Provider failures leave the fallback in place.
-- `node --test server/test/commentary.test.js`, lint, and production build passed; latest full regression passed (46 tests, 0 skipped). The local API reloaded and live balls now return persisted fallback commentary immediately; this focused change is ready for commit/push.
+- Added four randomized hard-coded lines for wickets, wides, no-balls, 0–6 batter runs, and other totals. Each ball gets its fallback saved and broadcast immediately; a successful Gemini response may replace it later. Provider failures leave the fallback in place. A latest commentary strip now sits directly beneath the scoreboard and every ball row keeps its own line.
+- Preserved completed-cycle database history while scoping chat and leaderboard reads to the active cycle; new chat rows store the cycle. Added a Neon integration check that old chat/predictions remain stored while new-cycle views start empty and accept new entries.
+- The client now loads only the newest 80 balls on first display, then uses the normal `since=<seq>` WebSocket replay for anything missed. The full `/balls?since=0` API replay contract remains unchanged.
+- `npm test` passed (46 tests, 0 skipped); lint and production build passed. The local API is serving commentary.

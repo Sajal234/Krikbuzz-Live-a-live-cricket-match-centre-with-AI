@@ -129,7 +129,7 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 ### Sprint 17: readable summaries and always-present commentary
 
 - Goal: fix the innings summary contrast issue and ensure every ball has useful commentary even when Gemini is unavailable.
-- Results: made the summary panel's dark background override the generic panel rule and increased highlight contrast. Added four random text options for wickets, wides, no-balls, 0–6 run outcomes, and other totals. The fallback is persisted/broadcast immediately; Gemini can replace it after a successful response. Targeted commentary tests passed (3); full regression passed (46 tests, 0 skipped); lint and production build passed.
+- Results: made the summary panel's dark background override the generic panel rule and increased highlight contrast. Added four random text options for wickets, wides, no-balls, 0–6 run outcomes, and other totals. The fallback is persisted/broadcast immediately; Gemini can replace it after a successful response. Added a latest commentary strip under the scoreboard and retained one commentary line per ball in the feed. The UI loads the newest 80 balls first, then reconnect replay uses the exact sequence contract. New cycles keep old rows in PostgreSQL while chat history and prediction leaderboard begin from the active cycle. Neon integration tests confirmed cycle-two rows stay stored but are not mixed into the active views. Full regression passed (46 tests, 0 skipped); lint and production build passed.
 - Commit: pending commit.
 
 ### Data integrity follow-up: T20 innings and grounded scorer data

@@ -85,9 +85,12 @@ CREATE TABLE IF NOT EXISTS chat_messages (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   match_id TEXT NOT NULL REFERENCES matches(id) ON DELETE CASCADE,
   user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  cycle INTEGER NOT NULL DEFAULT 1 CHECK (cycle > 0),
   text TEXT NOT NULL CHECK (char_length(text) BETWEEN 1 AND 500),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+ALTER TABLE chat_messages ADD COLUMN IF NOT EXISTS cycle INTEGER NOT NULL DEFAULT 1;
 
 INSERT INTO matches (id, home_team, away_team, status)
 VALUES ('demo', 'Mumbai Meteors', 'Delhi Dynamos', 'live')
