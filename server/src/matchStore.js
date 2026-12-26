@@ -57,6 +57,11 @@ export function createMatchStore(db) {
     return result.rows.map(toBall);
   }
 
+  async function hasMatch(matchId) {
+    const result = await db.query('SELECT 1 FROM matches WHERE id = $1', [matchId]);
+    return result.rowCount > 0;
+  }
+
   async function addBall(matchId, input) {
     const ball = normalizeBall(input);
     const client = await db.connect();
@@ -87,5 +92,5 @@ export function createMatchStore(db) {
     }
   }
 
-  return { listMatches, getBalls, addBall };
+  return { listMatches, getBalls, hasMatch, addBall };
 }

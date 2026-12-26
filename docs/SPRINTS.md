@@ -8,7 +8,7 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 | 1. Backend foundation | Express server, `/api/health`, config validation, API test harness | health contract test; lint + build + regression | Done locally |
 | 2. Persistence and auth | PostgreSQL schema/migrations, signup/login, bearer auth, fan/admin server roles | auth integration tests, invalid input/role tests, regression | Done locally |
 | 3. Match and scoring | demo match, ball event model, legal-ball scoring, simulator, persisted sequence | scoring unit tests, simulator/integration checks, regression | Done locally |
-| 4. Live delivery | Socket.IO match room, one-second fan-out, reconnect replay from `since` | contract/reconnect integration tests; multi-client smoke/load check; regression | Planned |
+| 4. Live delivery | Raw WebSocket `/ws`, one-second fan-out, reconnect replay from `since` | contract/reconnect integration tests; multi-client smoke/load check; regression | Done locally |
 | 5. Predictions | lock on over start, one prediction/fan/over, scoring, leaderboard | lock/duplicate/scoring tests, regression | Planned |
 | 6. Fan chat | persisted realtime chat, five messages per ten seconds, AI moderation / HTTP 422 | rate-limit/moderation/API tests, regression | Planned |
 | 7. AI features | provider-neutral Gemini adapter, per-ball commentary, grounded Q&A/refusal | adapter mock tests, grounding/refusal tests, regression | Planned |
@@ -40,4 +40,10 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 
 - Goal: persist a demo match and sequenced balls, calculate the cricket score, and expose match/ball history APIs.
 - Results: seeded `demo` match; atomic per-match sequence allocation; legal-ball scoring for wides/no-balls; 3-second server simulator; `GET /api/matches` and `GET /api/matches/:id/balls?since=`. `npm run db:migrate` succeeded; `npm test` passed (12 tests, including Neon integration), `npm run lint` passed, and `npm run build` passed.
+- Commit: pending.
+
+### Sprint 4
+
+- Goal: implement the raw WebSocket contract, fan-out, and replay without missing a ball across reconnect history loading.
+- Results: `/ws?matchId=<id>&since=<seq>` validates the match and sequence, replays persisted events in order, queues live events during replay, deduplicates by sequence, and fans out to all clients. `npm test` passed (14 tests, including Neon integration and two-client WebSocket checks); lint and production build passed.
 - Commit: pending.
