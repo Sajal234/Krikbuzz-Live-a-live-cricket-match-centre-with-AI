@@ -1,6 +1,6 @@
 # AI handoff context
 
-Last updated: 2026-12-21
+Last updated: 2026-12-26
 
 ## Goal
 
@@ -25,7 +25,7 @@ Mobile-first live cricket centre with fan/admin auth; simulated always-live `dem
 - Vite React JavaScript app and Express API exist. The client connects auth, scoreboard, ball feed, predictions, leaderboard, chat, and Ask the match to the backend. PostgreSQL schema/database adapter, auth routes, demo match, ball sequence store, cricket score calculator, 3-second simulator, history endpoints, raw WebSocket fan-out/replay, predictions, persistent chat/rate limits, Gemini moderation, async commentary, and SQL-grounded Q&A are implemented.
 - `origin` points to the user-supplied GitHub repository. `.env` is local and ignored; it contains the user's Neon URL and a locally generated JWT secret. Never read or print it in outputs.
 - Neon connectivity and schema migration succeeded. Current tests include live PostgreSQL integration.
-- Current checks: full `npm test` passed (27 tests, 0 skipped); `npm run lint` and `npm run build` passed; `npm run db:migrate` succeeded. Browser preview confirmed a legal T20 innings score, current-cycle ball feed, and grounded top-scorer answer. Tests cover 20-over and 10-wicket innings endings, cycle rollover, top-scorer fallback, and admin-only simulation. Gemini API key can list models, but generation requests returned HTTP 503.
+- Current checks: full `npm test` passed (29 tests, 0 skipped); `npm run lint` and `npm run build` passed cleanly. Migration succeeded. Browser preview confirmed 11-batter and 5-bowler scorecards, stable batters across deliveries, grounded dismissed/top-wicket answers, and fixed-height scroll regions. Gemini API key can list models, but generation requests returned HTTP 503.
 
 ## Work protocol
 
@@ -42,7 +42,7 @@ Mobile-first live cricket centre with fan/admin auth; simulated always-live `dem
 - Store balls durably with monotonically increasing sequence numbers. On reconnect, query missed balls from storage before resuming live updates.
 - In-memory fan-out is acceptable for one instance. Multi-instance fan-out requires shared pub/sub and one simulator producer.
 - Q&A numbers must come from database results. Structured model output validates shape, not factual correctness; validate/limit answers and refuse unsupported questions.
-- The demo loops through T20 cycles. Each innings stops at 20 overs or 10 wickets; `seq` remains monotonic across innings/cycles. Store the cycle with balls/predictions so history stays replayable while the active scoreboard only counts the current innings. Simulator events must carry batter and bowler names so top-scorer data is available.
+- The demo uses two hard-coded, distinct 11-player XIs. Batters stay in until dismissed, strike rotates on odd runs/end of over, and bowling changes by over. The demo loops through T20 cycles; each innings stops at 20 overs or 10 wickets. `seq` remains monotonic across innings/cycles. Store cycle on balls/predictions so history stays replayable while the active scoreboard counts only the current innings.
 - First bonus candidate after mandatory features: a narrow offline cached scorecard. G2 innings summary is also a low-complexity good-to-have. Avoid G1 until core behavior is stable.
 
 ## Current next action

@@ -4,6 +4,8 @@ const questionSchema = z.string().trim().min(3).max(300);
 
 function classify(question) {
   const text = question.toLowerCase();
+  if (/most wicket|wicket taker|most dismissals|best bowler/.test(text)) return 'topBowler';
+  if (/who.*batting|who.*crease|currently batting|on strike|at the crease/.test(text)) return 'currentBatters';
   if (/top scor|highest scor|most runs/.test(text)) return 'topScorer';
   if (/run rate|scoring rate/.test(text)) return 'runRate';
   if (/wicket/.test(text)) return 'wickets';
@@ -15,6 +17,8 @@ function classify(question) {
 
 function selectFact(intent, facts) {
   if (intent === 'topScorer') return facts.topScorer;
+  if (intent === 'topBowler') return facts.topBowler;
+  if (intent === 'currentBatters') return facts.currentBatters;
   if (intent === 'lastBall') return facts.lastBall;
   if (intent === 'score') return { runs: facts.score.runs, wickets: facts.score.wickets };
   if (intent === 'runRate') return facts.score.runRate;
@@ -24,9 +28,13 @@ function selectFact(intent, facts) {
 }
 
 function fallback(intent, fact) {
-  if (intent === 'topScorer') return fact ? `${fact.name} is top scorer with ${fact.runs} runs.` : 'I do not have batter scoring data yet.';
+  if (intent === 'topScorer') return fact
+    ? `${fact.name} is top scorer with ${fact.runs} runs and is ${fact.dismissed ? 'dismissed' : 'not out'}.`
+    : 'No batter has scored a run in this innings yet.';
+  if (intent === 'topBowler') return fact ? `${fact.name} has taken the most wickets with ${fact.wickets}.` : 'No bowler has taken a wicket in this innings yet.';
+  if (intent === 'currentBatters') return fact.length ? `${fact.join(' and ')} are at the crease.` : 'No batters are currently at the crease.';
   if (intent === 'lastBall') return fact ? `The last recorded ball was ${fact.outcome}, worth ${fact.total_runs} runs.` : 'No ball has been recorded yet.';
-  if (intent === 'score') return `The score is ${fact.runs} runs for ${fact.wickets} wickets.`;
+  if (intent === 'score') return `The score is ${fact.runs} runs for ${fact.wickets} wicket${fact.wickets === 1 ? '' : 's'}.`;
   if (intent === 'runRate') return `The current run rate is ${fact}.`;
   if (intent === 'wickets') return `${fact} wickets have fallen.`;
   if (intent === 'overs') return `${fact} overs have been bowled.`;
@@ -50,6 +58,9 @@ export function createAskService({ matchStore, ai }) {
     const intent = classify(parsed.data);
     if (!intent) return { status: 200, body: { answer: fallback(null, null), grounded: true } };
     const fact = selectFact(intent, facts);
+    if (['topScorer', 'topBowler', 'currentBatters'].includes(intent)) {
+      return { status: 200, body: { answer: fallback(intent, fact), grounded: true } };
+    }
     if (fact === null) return { status: 200, body: { answer: fallback(intent, fact), grounded: true } };
     try {
       const result = await ai.answer(parsed.data, { intent, fact });

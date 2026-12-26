@@ -243,6 +243,34 @@ function App() {
             <div className="score-footer"><span>Ball-by-ball updates are live</span><span>Sequence <b>#{lastSeq}</b></span></div>
           </section>
 
+          <section className="player-scorecards" aria-label="Live player scorecards">
+            <section className="panel player-card">
+              <div className="panel-heading"><div><p className="eyebrow">{match.battingTeam}</p><h2>Batting</h2></div><span className="subtle">Runs · balls · boundaries</span></div>
+              <div className="scorecard-scroll" role="region" aria-label="Batting scorecard" tabIndex="0">
+                <table className="player-table">
+                  <thead><tr><th scope="col">Batter</th><th scope="col">R</th><th scope="col">B</th><th scope="col">4s</th><th scope="col">6s</th><th scope="col">Status</th></tr></thead>
+                  <tbody>{match.battingCard?.map((player) => <tr key={player.name} className={player.active ? 'active-player' : ''}>
+                    <th scope="row">{player.name}</th><td>{player.runs}</td><td>{player.balls}</td><td>{player.fours}</td><td>{player.sixes}</td>
+                    <td>{player.dismissed ? 'Out' : player.active ? 'Batting' : player.balls ? 'Not out' : 'Yet to bat'}</td>
+                  </tr>)}</tbody>
+                </table>
+              </div>
+            </section>
+            <section className="panel player-card">
+              <div className="panel-heading"><div><p className="eyebrow">{match.innings === 1 ? match.awayTeam : match.homeTeam}</p><h2>Bowling</h2></div><span className="subtle">Overs · runs · wickets</span></div>
+              <div className="scorecard-scroll" role="region" aria-label="Bowling scorecard" tabIndex="0">
+                <table className="player-table">
+                  <thead><tr><th scope="col">Bowler</th><th scope="col">O</th><th scope="col">R</th><th scope="col">W</th><th scope="col">Econ</th></tr></thead>
+                  <tbody>{match.bowlingCard?.map((player) => {
+                    const overs = Number(player.overs.split('.')[0]) + Number(player.overs.split('.')[1]) / 6
+                    const economy = overs ? (player.runs / overs).toFixed(1) : '—'
+                    return <tr key={player.name}><th scope="row">{player.name}</th><td>{player.overs}</td><td>{player.runs}</td><td>{player.wickets}</td><td>{economy}</td></tr>
+                  })}</tbody>
+                </table>
+              </div>
+            </section>
+          </section>
+
           <section className="main-grid">
             <div className="left-column">
               <section className="panel feed-panel">

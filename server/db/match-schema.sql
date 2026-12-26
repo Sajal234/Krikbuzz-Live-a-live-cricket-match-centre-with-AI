@@ -36,6 +36,9 @@ ALTER TABLE matches ADD COLUMN IF NOT EXISTS current_over INTEGER NOT NULL DEFAU
 ALTER TABLE matches ADD COLUMN IF NOT EXISTS over_legal_balls INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE matches ADD COLUMN IF NOT EXISTS over_started BOOLEAN NOT NULL DEFAULT false;
 ALTER TABLE matches ADD COLUMN IF NOT EXISTS cycle INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE matches ADD COLUMN IF NOT EXISTS current_striker TEXT;
+ALTER TABLE matches ADD COLUMN IF NOT EXISTS current_non_striker TEXT;
+ALTER TABLE matches ADD COLUMN IF NOT EXISTS next_batter_index INTEGER NOT NULL DEFAULT 2;
 ALTER TABLE balls ADD COLUMN IF NOT EXISTS over_number INTEGER NOT NULL DEFAULT 1;
 ALTER TABLE balls ADD COLUMN IF NOT EXISTS cycle INTEGER NOT NULL DEFAULT 1;
 ALTER TABLE balls ADD COLUMN IF NOT EXISTS commentary TEXT;
@@ -77,20 +80,28 @@ INSERT INTO matches (id, home_team, away_team, status)
 VALUES ('demo', 'Mumbai Meteors', 'Delhi Dynamos', 'live')
 ON CONFLICT (id) DO NOTHING;
 
--- Earlier demo versions ran one innings past its T20 limit and recorded no batter names.
--- Keep those deliveries as cycle 0 history and start the active scoreboard cleanly.
+-- Earlier demo versions ran one innings past its T20 limit or assigned random batters per ball.
+-- Keep those deliveries as archived cycle 0 history and start with a stable batting pair.
 DO $$ BEGIN
   IF EXISTS (
     SELECT 1 FROM matches m
     WHERE m.id = 'demo' AND (
       m.current_over > 20 OR
-      (SELECT COUNT(*) FROM balls b WHERE b.match_id = m.id AND b.innings = m.innings AND b.cycle = m.cycle AND b.is_wicket) >= 10
+      (SELECT COUNT(*) FROM balls b WHERE b.match_id = m.id AND b.innings = m.innings AND b.cycle = m.cycle AND b.is_wicket) >= 10 OR
+      (m.current_striker IS NULL AND EXISTS (SELECT 1 FROM balls b WHERE b.match_id = m.id AND b.cycle = m.cycle))
     )
   ) THEN
-    UPDATE balls SET cycle = 0 WHERE match_id = 'demo' AND cycle = 1;
-    UPDATE predictions SET cycle = 0 WHERE match_id = 'demo' AND cycle = 1;
+    UPDATE balls SET cycle = 0 WHERE match_id = 'demo' AND cycle = (SELECT cycle FROM matches WHERE id = 'demo');
+    UPDATE predictions SET cycle = 0 WHERE match_id = 'demo' AND cycle = (SELECT cycle FROM matches WHERE id = 'demo');
     UPDATE matches SET innings = 1, cycle = cycle + 1, current_over = 1,
-      over_legal_balls = 0, over_started = false, status = 'live'
+      over_legal_balls = 0, over_started = false, current_striker = 'Aarav Mehta',
+      current_non_striker = 'Kabir Shah', next_batter_index = 2, status = 'live'
       WHERE id = 'demo';
+  ELSE
+    UPDATE matches SET
+      current_striker = CASE WHEN innings = 1 THEN 'Aarav Mehta' ELSE 'Aditya Sen' END,
+      current_non_striker = CASE WHEN innings = 1 THEN 'Kabir Shah' ELSE 'Ritvik Bose' END,
+      next_batter_index = 2
+      WHERE id = 'demo' AND current_striker IS NULL;
   END IF;
 END $$;

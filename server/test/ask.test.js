@@ -19,8 +19,7 @@ describe('Ask the match (grounded PostgreSQL integration)', { skip: !canConnect 
     const matchId = `ask-${randomUUID()}`;
     const matchStore = createMatchStore(db);
     const ai = {
-      answer: async (_question, context) => {
-        if (context.intent === 'topScorer') return { supported: true, answer: 'Asha Rao leads with 8 runs.' };
+      answer: async (_question, _context) => {
         return { supported: true, answer: 'The score is 999 runs for 1 wicket.' };
       },
     };
@@ -30,12 +29,13 @@ describe('Ask the match (grounded PostgreSQL integration)', { skip: !canConnect 
       [matchId],
     );
     try {
-      await matchStore.addBall(matchId, { batterRuns: 4, striker: 'Asha Rao' });
-      await matchStore.addBall(matchId, { batterRuns: 4, striker: 'Asha Rao' });
+      await matchStore.addBall(matchId, { batterRuns: 4, striker: 'Asha Rao', bowler: 'B Kumar' });
+      await matchStore.addBall(matchId, { batterRuns: 4, striker: 'Asha Rao', bowler: 'B Kumar' });
+      await matchStore.addBall(matchId, { wicket: true, striker: 'Asha Rao', bowler: 'B Kumar' });
 
       const scorer = await request(app).post(`/api/matches/${matchId}/ask`).send({ question: 'Who is the top scorer?' });
       assert.equal(scorer.status, 200);
-      assert.equal(scorer.body.answer, 'Asha Rao leads with 8 runs.');
+      assert.equal(scorer.body.answer, 'Asha Rao is top scorer with 8 runs and is dismissed.');
       assert.equal(scorer.body.grounded, true);
 
       const fallbackApp = createApp({
@@ -47,11 +47,16 @@ describe('Ask the match (grounded PostgreSQL integration)', { skip: !canConnect 
         .post(`/api/matches/${matchId}/ask`)
         .send({ question: 'Who has the most runs?' });
       assert.equal(storedScorer.status, 200);
-      assert.equal(storedScorer.body.answer, 'Asha Rao is top scorer with 8 runs.');
+      assert.equal(storedScorer.body.answer, 'Asha Rao is top scorer with 8 runs and is dismissed.');
+
+      const bowler = await request(app)
+        .post(`/api/matches/${matchId}/ask`)
+        .send({ question: 'Who took the most wickets?' });
+      assert.equal(bowler.body.answer, 'B Kumar has taken the most wickets with 1.');
 
       const score = await request(app).post(`/api/matches/${matchId}/ask`).send({ question: 'What is the score?' });
       assert.equal(score.status, 200);
-      assert.equal(score.body.answer, 'The score is 8 runs for 0 wickets.');
+      assert.equal(score.body.answer, 'The score is 8 runs for 1 wicket.');
 
       const unsupported = await request(app).post(`/api/matches/${matchId}/ask`).send({ question: 'Who will win the match?' });
       assert.equal(unsupported.status, 200);

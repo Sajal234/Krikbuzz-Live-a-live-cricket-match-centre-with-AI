@@ -1,6 +1,4 @@
 const ILLEGAL_DELIVERIES = new Set(['wide', 'no_ball']);
-const SIMULATED_BATTERS = ['Aarav Mehta', 'Kabir Shah', 'Rohan Iyer', 'Dev Malhotra', 'Arjun Rao'];
-const SIMULATED_BOWLERS = ['Ishan Khan', 'Veer Singh', 'Yash Patel', 'Nikhil Das'];
 
 export function normalizeBall(input) {
   const batterRuns = Number.isInteger(input.batterRuns) ? input.batterRuns : 0;
@@ -36,12 +34,10 @@ export function calculateScore(balls) {
 
 export function createSimulatedBall(random = Math.random) {
   const roll = random();
-  const striker = SIMULATED_BATTERS[Math.floor(random() * SIMULATED_BATTERS.length)];
-  const bowler = SIMULATED_BOWLERS[Math.floor(random() * SIMULATED_BOWLERS.length)];
-  if (roll < 0.035) return normalizeBall({ wicket: true, outcome: 'W', striker, bowler });
-  if (roll < 0.08) return normalizeBall({ batterRuns: 0, extraRuns: 1, extraType: 'wide', striker, bowler });
-  if (roll < 0.11) return normalizeBall({ batterRuns: 0, extraRuns: 1, extraType: 'no_ball', striker, bowler });
+  if (roll < 0.035) return normalizeBall({ wicket: true, outcome: 'W' });
+  if (roll < 0.08) return normalizeBall({ batterRuns: 0, extraRuns: 1, extraType: 'wide' });
+  if (roll < 0.11) return normalizeBall({ batterRuns: 0, extraRuns: 1, extraType: 'no_ball' });
   const choices = [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 4, 6];
   const runs = choices[Math.floor(random() * choices.length)];
-  return normalizeBall({ batterRuns: runs, outcome: String(runs), striker, bowler });
+  return normalizeBall({ batterRuns: runs, outcome: String(runs) });
 }

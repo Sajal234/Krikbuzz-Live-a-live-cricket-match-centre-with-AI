@@ -16,6 +16,16 @@ after(async () => {
 });
 
 describe('match and ball API (PostgreSQL integration)', { skip: !canConnect }, () => {
+  it('returns the full eleven-player live batting and bowling cards', async () => {
+    const demo = (await createMatchStore(db).listMatches()).find((match) => match.id === 'demo');
+    assert.ok(demo);
+    assert.equal(demo.battingCard.length, 11);
+    assert.equal(demo.bowlingCard.length, 5);
+    assert.equal(demo.currentBatters.length, 2);
+    assert.equal(demo.battingCard.filter((player) => player.active).length, 2);
+    assert.ok(demo.bowlingCard.every((player) => Number.isFinite(player.wickets)));
+  });
+
   it('lists the demo match and returns sequenced balls after since', async () => {
     const id = `test-${randomUUID()}`;
     const store = createMatchStore(db);
@@ -131,6 +141,32 @@ describe('match and ball API (PostgreSQL integration)', { skip: !canConnect }, (
       assert.equal(current.cycle, 8);
       assert.equal(current.currentOver, 1);
       assert.equal(current.battingTeam, 'Alpha');
+    } finally {
+      await db.query('DELETE FROM matches WHERE id = $1', [id]);
+    }
+  });
+
+  it('keeps the striker until out, rotates strike, replaces a dismissed batter, and records the bowler', async () => {
+    const id = `player-state-${randomUUID()}`;
+    const store = createMatchStore(db);
+    await db.query(
+      "INSERT INTO matches (id, home_team, away_team, status) VALUES ($1, 'Mumbai Meteors', 'Delhi Dynamos', 'live')",
+      [id],
+    );
+    try {
+      const single = await store.addBall(id, { batterRuns: 1 });
+      assert.equal(single.striker, 'Aarav Mehta');
+      assert.equal(single.bowler, 'Lakshya Roy');
+      assert.deepEqual((await store.getFacts(id)).currentBatters, ['Kabir Shah', 'Aarav Mehta']);
+
+      const wicket = await store.addBall(id, { wicket: true });
+      assert.equal(wicket.striker, 'Kabir Shah');
+      assert.equal(wicket.bowler, 'Lakshya Roy');
+      const match = (await store.listMatches()).find((item) => item.id === id);
+      assert.deepEqual(match.currentBatters, ['Rohan Iyer', 'Aarav Mehta']);
+      assert.equal(match.battingCard.find((player) => player.name === 'Kabir Shah').dismissed, true);
+      assert.equal(match.bowlingCard[0].wickets, 1);
+      assert.deepEqual(await store.getFacts(id).then((facts) => facts.topBowler), { name: 'Lakshya Roy', wickets: 1 });
     } finally {
       await db.query('DELETE FROM matches WHERE id = $1', [id]);
     }
