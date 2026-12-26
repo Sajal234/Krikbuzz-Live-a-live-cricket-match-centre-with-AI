@@ -25,7 +25,7 @@ Mobile-first live cricket centre with fan/admin auth; simulated always-live `dem
 - Vite React JavaScript app and Express API exist. The client connects auth, scoreboard, ball feed, predictions, leaderboard, chat, and Ask the match to the backend. PostgreSQL schema/database adapter, auth routes, demo match, ball sequence store, cricket score calculator, 3-second simulator, history endpoints, raw WebSocket fan-out/replay, predictions, persistent chat/rate limits, Gemini moderation, async commentary, and SQL-grounded Q&A are implemented.
 - `origin` points to the user-supplied GitHub repository. `.env` is local and ignored; it contains the user's Neon URL and a locally generated JWT secret. Never read or print it in outputs.
 - Neon connectivity and schema migration succeeded. Current tests include live PostgreSQL integration.
-- Current checks: full `npm test` passed (22 tests, 0 skipped); `npm run lint` and `npm run build` passed; `npm run db:migrate` succeeded. Browser preview confirmed the live score/feed renders and WebSocket connects. Gemini API key can list models, but generation requests returned HTTP 503.
+- Current checks: full `npm test` passed (23 tests, 0 skipped); `npm run lint` and `npm run build` passed; `npm run db:migrate` succeeded. Browser preview confirmed the live score/feed renders and WebSocket connects. Admin-only simulation has 401/403/201 coverage. Gemini API key can list models, but generation requests returned HTTP 503.
 
 ## Work protocol
 
@@ -46,4 +46,4 @@ Mobile-first live cricket centre with fan/admin auth; simulated always-live `dem
 
 ## Current next action
 
-Commit and push the match-centre UI. Next polish accessibility and run live smoke checks; then resolve Gemini generation availability and proceed to deployment/bonus.
+Next: run a 50-client delivery latency check, add an innings summary and one working bonus feature, resolve Gemini generation availability, then deploy and prepare the walkthrough.

@@ -5,7 +5,7 @@ import { createPredictionStore } from './predictions.js';
 import { createChatService } from './chat.js';
 import { createAskService } from './ask.js';
 
-export function createApp({ db, jwtSecret, ai, broadcast = () => {} } = {}) {
+export function createApp({ db, jwtSecret, ai, broadcast = () => {}, simulateMatch = async () => null } = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '32kb' }));
@@ -37,6 +37,14 @@ export function createApp({ db, jwtSecret, ai, broadcast = () => {} } = {}) {
     });
     app.get('/api/admin/check', auth.authenticate, auth.requireRole('admin'), (_request, response) => {
       response.json({ status: 'ok' });
+    });
+    app.post('/api/matches/:id/simulate', auth.authenticate, auth.requireRole('admin'), async (request, response, next) => {
+      try {
+        const ball = await simulateMatch(request.params.id);
+        return response.status(201).json({ ball });
+      } catch (error) {
+        return next(error);
+      }
     });
   }
 

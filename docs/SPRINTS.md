@@ -8,7 +8,7 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 | 1. Backend foundation | Express server, `/api/health`, config validation, API test harness | health contract test; lint + build + regression | Done locally |
 | 2. Persistence and auth | PostgreSQL schema/migrations, signup/login, bearer auth, fan/admin server roles | auth integration tests, invalid input/role tests, regression | Done locally |
 | 3. Match and scoring | demo match, ball event model, legal-ball scoring, simulator, persisted sequence | scoring unit tests, simulator/integration checks, regression | Done locally |
-| 4. Live delivery | Raw WebSocket `/ws`, one-second fan-out, reconnect replay from `since` | contract/reconnect integration tests; multi-client smoke/load check; regression | Done locally |
+| 4. Live delivery | Raw WebSocket `/ws`, one-second fan-out, reconnect replay from `since` | contract/reconnect integration tests; multi-client smoke/load check; regression | Implemented; 2-client tests pass; 50-client latency check pending |
 | 5. Predictions | lock on over start, one prediction/fan/over, scoring, leaderboard | lock/duplicate/scoring tests, regression | Done locally |
 | 6. Fan chat | persisted realtime chat, five messages per ten seconds, AI moderation / HTTP 422 | rate-limit/moderation/API tests, regression | Done locally; Gemini generation returns HTTP 503 |
 | 7. AI features | provider-neutral Gemini adapter, per-ball commentary, grounded Q&A/refusal | adapter mock tests, grounding/refusal tests, regression | Done locally; Gemini generation returns HTTP 503 |
@@ -39,7 +39,7 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 ### Sprint 3
 
 - Goal: persist a demo match and sequenced balls, calculate the cricket score, and expose match/ball history APIs.
-- Results: seeded `demo` match; atomic per-match sequence allocation; legal-ball scoring for wides/no-balls; 3-second server simulator; `GET /api/matches` and `GET /api/matches/:id/balls?since=`. `npm run db:migrate` succeeded; `npm test` passed (12 tests, including Neon integration), `npm run lint` passed, and `npm run build` passed.
+- Results: seeded `demo` match; atomic per-match sequence allocation; legal-ball scoring for wides/no-balls; 3-second server simulator; `GET /api/matches` and `GET /api/matches/:id/balls?since=`. The brief-required admin-only `POST /api/matches/:id/simulate` was added in a follow-up and is covered for anonymous, fan, and admin roles. Latest regression passed (23 tests); lint and build passed.
 - Commit: `9274a06`.
 
 ### Sprint 4
@@ -75,5 +75,5 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 ### Sprint 8: match-centre client
 
 - Goal: connect the browser app to the API and live socket for auth, scoreboard, ball feed, predictions, leaderboard, chat, and Ask the match.
-- Results: responsive client preview loaded from Vite and displayed live Neon score/balls with an active WebSocket. Auth modal and match tools are wired to their API routes; loading, error, empty, and reconnect states are included. Full regression passed (22 tests); lint and build passed.
+- Results: responsive client preview loaded from Vite and displayed live Neon score/balls with an active WebSocket. Auth modal and match tools are wired to their API routes; loading, error, empty, and reconnect states are included. Manual browser preview passed. Full backend regression passed (23 tests); lint and build passed. Automated browser/e2e and 50-client latency checks remain to do.
 - Commit: pending.
