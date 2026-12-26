@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'krikbuzz-shell-v1'
+const SHELL_CACHE = 'krikbuzz-shell-v2'
 const SCORE_CACHE = 'krikbuzz-score-v1'
 const APP_FILES = ['/', '/index.html', '/manifest.webmanifest', '/pwa-icon.svg', '/favicon.svg']
 
@@ -22,6 +22,11 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return
 
   const url = new URL(request.url)
+  if (self.location.hostname === 'localhost' && self.location.port === '5173') {
+    event.respondWith(fetch(request))
+    return
+  }
+
   if (url.pathname === '/api/matches') {
     event.respondWith((async () => {
       const cache = await caches.open(SCORE_CACHE)

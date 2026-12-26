@@ -60,3 +60,9 @@ Mobile-first live cricket centre with fan/admin auth; simulated always-live `dem
 - Preserved completed-cycle database history while scoping chat and leaderboard reads to the active cycle; new chat rows store the cycle. Added a Neon integration check that old chat/predictions remain stored while new-cycle views start empty and accept new entries.
 - The client now loads only the newest 80 balls on first display, then uses the normal `since=<seq>` WebSocket replay for anything missed. The full `/balls?since=0` API replay contract remains unchanged.
 - `npm test` passed (46 tests, 0 skipped); lint and production build passed. The local API is serving commentary.
+
+## Latest dev-preview fix
+
+- Found the local commentary visibility problem: the service worker used cache-first responses for Vite development modules, so localhost could keep showing a stale React bundle after edits.
+- Development startup now unregisters the local worker and deletes only `krikbuzz-*` browser caches. The worker bypasses cache for Vite on port 5173; the shell cache version is bumped, and the HTML entry has a cache-busting query. Production app-shell/offline caching remains enabled.
+- Vite serves the new entry URL; focused service-worker tests passed (3), lint and production build passed. The full regression had passed immediately before the final cache-version/query adjustment (47 tests, 0 skipped).

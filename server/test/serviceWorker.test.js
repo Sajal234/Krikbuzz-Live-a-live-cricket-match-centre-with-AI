@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 
 const serviceWorkerSource = await readFile(new URL('../../public/sw.js', import.meta.url), 'utf8');
 
-function makeServiceWorker() {
+function makeServiceWorker(location = { origin: 'https://krikbuzz.test', hostname: 'krikbuzz.test', port: '' }) {
   const handlers = new Map();
   const cacheData = new Map();
   let fetchRequest = async (request) => new Response(JSON.stringify({ matches: [{ id: 'demo' }] }), {
@@ -35,7 +35,7 @@ function makeServiceWorker() {
     },
   };
   const self = {
-    location: { origin: 'https://krikbuzz.test' },
+    location,
     clients: { claim: async () => {} },
     skipWaiting: () => {},
     addEventListener: (type, handler) => handlers.set(type, handler),
@@ -73,7 +73,7 @@ describe('offline scorecard service worker', () => {
     await worker.dispatch('fetch', event);
     const response = await event.response;
     assert.deepEqual((await response.json()).matches.map((match) => match.id), ['demo']);
-    assert.deepEqual(await worker.caches.keys(), ['krikbuzz-shell-v1', 'krikbuzz-score-v1']);
+    assert.deepEqual(await worker.caches.keys(), ['krikbuzz-shell-v2', 'krikbuzz-score-v1']);
   });
 
   it('returns the last saved match response when the network is offline', async () => {
@@ -94,5 +94,20 @@ describe('offline scorecard service worker', () => {
     await worker.dispatch('fetch', offlineEvent);
     const response = await offlineEvent.response;
     assert.deepEqual((await response.json()).matches.map((match) => match.id), ['demo']);
+  });
+
+  it('uses Vite network files directly instead of stale PWA cache in development', async () => {
+    const worker = makeServiceWorker({ origin: 'http://localhost:5173', hostname: 'localhost', port: '5173' });
+    await worker.dispatch('install', lifecycleEvent());
+    const cache = await worker.caches.open('krikbuzz-shell-v2');
+    await cache.put('http://localhost:5173/src/App.jsx', new Response('stale module'));
+    worker.setFetch(async () => new Response('fresh module'));
+
+    const event = {
+      request: new Request('http://localhost:5173/src/App.jsx'),
+      respondWith(promise) { this.response = promise; },
+    };
+    await worker.dispatch('fetch', event);
+    assert.equal(await (await event.response).text(), 'fresh module');
   });
 });
