@@ -17,7 +17,6 @@ const ai = createAiProvider();
 const summaryService = db ? createInningsSummaryService(matchStore, ai) : null;
 let realtime;
 const commentaryPublisher = createCommentaryPublisher({
-  ai,
   matchStore,
   broadcast: (matchId, event) => realtime?.broadcast(matchId, event),
 });

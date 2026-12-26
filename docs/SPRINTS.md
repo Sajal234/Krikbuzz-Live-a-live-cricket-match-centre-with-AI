@@ -129,7 +129,7 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 ### Sprint 17: readable summaries and always-present commentary
 
 - Goal: fix the innings summary contrast issue and ensure every ball has useful commentary even when Gemini is unavailable.
-- Results: made the summary panel's dark background override the generic panel rule and increased highlight contrast. Added four random text options for wickets, wides, no-balls, 0–6 run outcomes, and other totals. The fallback is persisted/broadcast immediately; Gemini can replace it after a successful response. Added a latest commentary strip under the scoreboard and retained one commentary line per ball in the feed. The UI loads the newest 80 balls first, then reconnect replay uses the exact sequence contract. New cycles keep old rows in PostgreSQL while chat history and prediction leaderboard begin from the active cycle. Neon integration tests confirmed cycle-two rows stay stored but are not mixed into the active views. Full regression passed (46 tests, 0 skipped); lint and production build passed.
+- Results: made the summary panel's dark background override the generic panel rule and increased highlight contrast. Added four random text options for wickets, wides, no-balls, 0–6 run outcomes, and other totals. At this stage Gemini could replace the immediate fallback; Sprint 19 removes that slow path. Added a latest commentary strip under the scoreboard and retained one commentary line per ball in the feed. The UI loads the newest 80 balls first, then reconnect replay uses the exact sequence contract. New cycles keep old rows in PostgreSQL while chat history and prediction leaderboard begin from the active cycle. Neon integration tests confirmed cycle-two rows stay stored but are not mixed into the active views. Full regression passed (46 tests, 0 skipped); lint and production build passed.
 - Commit: `b804a49` (commentary engine); `949716f` (cycle scoping and visible panel).
 
 ### Sprint 18: make local preview show current code
@@ -137,6 +137,12 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 - Goal: fix the stale localhost UI that kept hiding newly added ball commentary.
 - Results: traced it to the PWA service worker returning cache-first Vite modules. Development startup unregisters that worker and clears only app-owned browser caches; the worker bypasses local Vite requests, the shell cache version changed, and the HTML entry URL is cache-busted. Production offline caching remains active. Vite was verified to serve the new entry, the API returned per-ball commentary, the focused service-worker suite passed (3 tests), lint/build passed, and full regression had passed immediately before the final cache-version/query adjustment (47 tests, 0 skipped).
 - Commit: pending commit.
+
+### Sprint 19: instant hard-coded ball commentary
+
+- Goal: remove Gemini latency from per-ball commentary while keeping one varied, outcome-specific line for every delivery.
+- Results: the publisher now selects exactly one line from a four-line pool for wickets, wides, no-balls, byes, leg-byes, dot balls, and batter-run outcomes 1–6. It persists and broadcasts the line directly after the ball; the Gemini provider no longer exposes a commentary method. Other Gemini features remain unchanged. Targeted commentary/provider tests passed (7 tests); full regression passed (45 tests, 0 skipped); lint and production build passed.
+- Commit: pending.
 
 ### Data integrity follow-up: T20 innings and grounded scorer data
 

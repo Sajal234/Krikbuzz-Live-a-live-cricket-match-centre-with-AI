@@ -36,22 +36,6 @@ export function createGeminiProvider({ apiKey, model = 'gemini-3.5-flash-lite', 
     return result;
   }
 
-  async function commentary(ball) {
-    const result = await generateJson({
-      system: 'Write one short cricket commentary line from only the supplied ball event. Do not invent player names, match context, or statistics. Return only JSON.',
-      input: JSON.stringify(ball),
-      schema: {
-        type: 'OBJECT',
-        properties: { commentary: { type: 'STRING' } },
-        required: ['commentary'],
-      },
-    });
-    if (typeof result.commentary !== 'string' || result.commentary.trim().length < 1 || result.commentary.length > 160) {
-      throw new Error('Gemini commentary result had an invalid shape');
-    }
-    return result.commentary.replace(/[\r\n]+/g, ' ').trim();
-  }
-
   async function answer(question, facts) {
     const result = await generateJson({
       system: 'Answer only with facts in the supplied JSON. If it does not contain enough information, set supported=false and say you do not have that data. Do not add statistics or names. Return only JSON.',
@@ -85,5 +69,5 @@ export function createGeminiProvider({ apiKey, model = 'gemini-3.5-flash-lite', 
     return result;
   }
 
-  return { moderate, commentary, answer, inningsSummary };
+  return { moderate, answer, inningsSummary };
 }

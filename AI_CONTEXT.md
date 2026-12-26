@@ -8,7 +8,7 @@ Build Krikbuzz Live for the India AI Open Round 2 full-stack brief. This is a so
 
 ## Required product
 
-Mobile-first live cricket centre with fan/admin auth; simulated always-live `demo` match; correct score; persisted, sequenced ball feed; WebSocket fan-out within one second; ordered replay after reconnect using `since=<seq>`; over predictions and leaderboard; real-time rate-limited chat with AI moderation; one-line AI commentary per ball from ball data only; match Q&A grounded in stored data and refusal when data cannot answer; loading/empty/error/accessibility basics.
+Mobile-first live cricket centre with fan/admin auth; simulated always-live `demo` match; correct score; persisted, sequenced ball feed; WebSocket fan-out within one second; ordered replay after reconnect using `since=<seq>`; over predictions and leaderboard; real-time rate-limited chat with AI moderation; one-line outcome-based commentary per ball; match Q&A grounded in stored data and refusal when data cannot answer; loading/empty/error/accessibility basics.
 
 ## Locked stack direction
 
@@ -22,10 +22,10 @@ Mobile-first live cricket centre with fan/admin auth; simulated always-live `dem
 
 - User supplied repo: `https://github.com/Sajal234/Krikbuzz-Live-a-live-cricket-match-centre-with-AI.git`.
 - Local path: `/Users/sajal/Study/Projects/Krikbuzz`.
-- Vite React JavaScript app and Express API exist. The client connects auth, scoreboard, ball feed, predictions, leaderboard, chat, and Ask the match to the backend. PostgreSQL schema/database adapter, auth routes, demo match, ball sequence store, cricket score calculator, 3-second simulator, history endpoints, raw WebSocket fan-out/replay, predictions, persistent chat/rate limits, AI moderation with a provider-outage fallback, async commentary, SQL-grounded Q&A, and the offline scorecard PWA are implemented.
+- Vite React JavaScript app and Express API exist. The client connects auth, scoreboard, ball feed, predictions, leaderboard, chat, and Ask the match to the backend. PostgreSQL schema/database adapter, auth routes, demo match, ball sequence store, cricket score calculator, 3-second simulator, history endpoints, raw WebSocket fan-out/replay, predictions, persistent chat/rate limits, AI moderation with a provider-outage fallback, immediate hard-coded outcome commentary, SQL-grounded Q&A, and the offline scorecard PWA are implemented.
 - `origin` points to the user-supplied GitHub repository. `.env` is local and ignored; it contains the user's Neon URL and a locally generated JWT secret. Never read or print it in outputs.
 - Neon connectivity and schema migration succeeded. Current tests include live PostgreSQL integration.
-- Current checks: full `npm test` passed (36 tests, 0 skipped); lint and production build passed. The 50-client realtime check measured 50/50 receipt of the same sequence with 6 ms max and 2.4 ms average from server publish to client receive; reconnect replay delivered the missed ball in order. Current batter and top-scorer Q&A use stored PostgreSQL facts. The local Gemini default is `gemini-3.5-flash-lite`: availability was intermittent (one structured success, later 503); `gemini-3.8-flash` returned 429. An authenticated local API chat smoke test returned 201 in about 1.8 seconds using moderation fallback. Prediction window, leaderboard refresh, and offline PWA are implemented. Chat fallback covers only clear rule-based abuse.
+- Current checks: Sprint 19 targeted commentary/provider tests passed (7 tests); full `npm test` passed (45 tests, 0 skipped), lint and production build passed. The 50-client realtime check measured 50/50 receipt of the same sequence with 6 ms max and 2.4 ms average from server publish to client receive; reconnect replay delivered the missed ball in order. Current batter and top-scorer Q&A use stored PostgreSQL facts. The local Gemini default is `gemini-3.5-flash-lite`: availability was intermittent (one structured success, later 503); `gemini-3.8-flash` returned 429. An authenticated local API chat smoke test returned 201 in about 1.8 seconds using moderation fallback. Prediction window, leaderboard refresh, and offline PWA are implemented. Chat fallback covers only clear rule-based abuse.
 
 ## Work protocol
 
@@ -38,7 +38,7 @@ Mobile-first live cricket centre with fan/admin auth; simulated always-live `dem
 
 ## Decisions to preserve
 
-- The ball feed must not wait for AI. Persist and broadcast ball first; generate commentary asynchronously and broadcast it as a separate message.
+- The ball feed must not wait for AI. Persist and broadcast the ball first; select, persist, and broadcast one hard-coded outcome commentary line without any model request. This is now implemented with four variants for each delivery outcome.
 - Store balls durably with monotonically increasing sequence numbers. On reconnect, query missed balls from storage before resuming live updates.
 - In-memory fan-out is acceptable for one instance. Multi-instance fan-out requires shared pub/sub and one simulator producer.
 - Q&A numbers must come from database results. Structured model output validates shape, not factual correctness; validate/limit answers and refuse unsupported questions.
@@ -56,7 +56,7 @@ Mobile-first live cricket centre with fan/admin auth; simulated always-live `dem
 ## Latest change after Sprint 16
 
 - Fixed innings summary card contrast after browser review: `.panel` had overridden the card background, making its pale text nearly invisible. The card now explicitly wins the shared panel style and uses higher-contrast highlight text.
-- Added four randomized hard-coded lines for wickets, wides, no-balls, 0–6 batter runs, and other totals. Each ball gets its fallback saved and broadcast immediately; a successful Gemini response may replace it later. Provider failures leave the fallback in place. A latest commentary strip now sits directly beneath the scoreboard and every ball row keeps its own line.
+- Added four randomized hard-coded lines for wickets, wides, no-balls, byes, leg-byes, 0–6 batter runs, and other totals. Each ball gets exactly one line saved and broadcast immediately, with no model request. A latest commentary strip sits directly beneath the scoreboard and every ball row keeps its own line.
 - Preserved completed-cycle database history while scoping chat and leaderboard reads to the active cycle; new chat rows store the cycle. Added a Neon integration check that old chat/predictions remain stored while new-cycle views start empty and accept new entries.
 - The client now loads only the newest 80 balls on first display, then uses the normal `since=<seq>` WebSocket replay for anything missed. The full `/balls?since=0` API replay contract remains unchanged.
 - `npm test` passed (46 tests, 0 skipped); lint and production build passed. The local API is serving commentary.

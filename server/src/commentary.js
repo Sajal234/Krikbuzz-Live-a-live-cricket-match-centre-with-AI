@@ -17,6 +17,18 @@ const VARIANTS = {
     'A no-ball gives the batting side an extra run.',
     'The umpire calls no-ball; the over continues.',
   ],
+  bye: [
+    'The ball beats the bat and they run a bye.',
+    'They steal one as the ball runs past the keeper.',
+    'A bye added after the ball evades the gloves.',
+    'The batters take a bye while the ball gets away.',
+  ],
+  leg_bye: [
+    'Off the pads and away for a leg bye.',
+    'They collect a leg bye after it brushes the pads.',
+    'A leg bye added as the ball runs into space.',
+    'The batters hurry through for a leg bye.',
+  ],
   0: [
     'No run. The batter keeps it out.',
     'A dot ball, well held by the fielding side.',
@@ -71,32 +83,23 @@ export function getCommentaryVariants(ball) {
   if (ball.wicket) return VARIANTS.wicket;
   if (ball.extraType === 'wide') return VARIANTS.wide;
   if (ball.extraType === 'no_ball') return VARIANTS.no_ball;
+  if (ball.extraType === 'bye') return VARIANTS.bye;
+  if (ball.extraType === 'leg_bye') return VARIANTS.leg_bye;
   return VARIANTS[ball.batterRuns] ?? VARIANTS.other;
 }
 
-export function fallbackCommentary(ball, random = Math.random) {
+export function selectBallCommentary(ball, random = Math.random) {
   const variants = getCommentaryVariants(ball);
   const index = Math.min(variants.length - 1, Math.floor(random() * variants.length));
   return variants[index];
 }
 
-export function createCommentaryPublisher({ ai, matchStore, broadcast, random = Math.random }) {
+export function createCommentaryPublisher({ matchStore, broadcast, random = Math.random }) {
   async function publish(matchId, ball) {
-    const fallback = fallbackCommentary(ball, random);
-    await matchStore.saveCommentary(matchId, ball.seq, fallback);
-    broadcast(matchId, { type: 'commentary', seq: ball.seq, text: fallback, source: 'fallback' });
-
-    Promise.resolve()
-      .then(() => ai.commentary(ball))
-      .then(async (text) => {
-        if (typeof text !== 'string' || !text.trim()) return;
-        const commentary = text.trim();
-        await matchStore.saveCommentary(matchId, ball.seq, commentary);
-        broadcast(matchId, { type: 'commentary', seq: ball.seq, text: commentary, source: 'ai' });
-      })
-      .catch(() => {});
-
-    return fallback;
+    const commentary = selectBallCommentary(ball, random);
+    await matchStore.saveCommentary(matchId, ball.seq, commentary);
+    broadcast(matchId, { type: 'commentary', seq: ball.seq, text: commentary, source: 'hardcoded' });
+    return commentary;
   }
 
   return { publish };

@@ -29,7 +29,7 @@ describe('Gemini moderation adapter', () => {
     await assert.rejects(provider.moderate('hello'), /API key is not configured/);
   });
 
-  it('uses the current Gemini Flash model by default', async () => {
+  it('uses the current Gemini Flash model for AI match answers', async () => {
     let requestedUrl;
     const provider = createGeminiProvider({
       apiKey: 'test-key',
@@ -37,24 +37,12 @@ describe('Gemini moderation adapter', () => {
         requestedUrl = url;
         return {
           ok: true,
-          json: async () => ({ candidates: [{ content: { parts: [{ text: '{"commentary":"Good timing."}' }] } }] }),
+          json: async () => ({ candidates: [{ content: { parts: [{ text: '{"answer":"Supported.","supported":true}' }] } }] }),
         };
       },
     });
-    await provider.commentary({ seq: 1, outcome: '4' });
+    await provider.answer('Can you answer?', {});
     assert.match(requestedUrl, /models\/gemini-3\.5-flash-lite:generateContent$/);
-  });
-
-  it('creates a one-line commentary from a ball event', async () => {
-    const provider = createGeminiProvider({
-      apiKey: 'test-key',
-      fetchImpl: async () => ({
-        ok: true,
-        json: async () => ({ candidates: [{ content: { parts: [{ text: '{"commentary":"A crisp boundary!\\nGreat timing."}' }] } }] }),
-      }),
-    });
-    const result = await provider.commentary({ seq: 8, outcome: '4' });
-    assert.equal(result, 'A crisp boundary! Great timing.');
   });
 
   it('returns a structured, supported match answer', async () => {
