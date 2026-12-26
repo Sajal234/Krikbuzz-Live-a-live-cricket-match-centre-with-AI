@@ -30,6 +30,10 @@ npm run dev
 
 The Vite client proxies `/api` and `/ws` to the API on `http://localhost:4000`.
 
+## Install and offline scorecard
+
+The client is an installable PWA where the browser supports installation. After opening it online once, the service worker saves the app shell and latest match response. If the network drops, the page shows the saved scorecard and an offline status; live updates, chat, predictions, and AI requests need a connection. Use the browser's Install app menu (or Add to Home Screen on iOS) to install it.
+
 ## Quality gates
 
 Each sprint ends with the relevant unit and integration tests, a production build, lint, and regression checks for completed features. End-to-end and load checks will be added as the corresponding app paths exist. Tests should be run before each sprint commit.

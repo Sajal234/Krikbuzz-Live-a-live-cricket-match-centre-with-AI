@@ -84,6 +84,12 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 - Results: the API and UI now agree on the next open over; once an over starts, the form moves to the following over, and it closes for the final T20 over. Prediction and completed-over WebSocket events refresh the leaderboard without changing ball replay sequence. Added database-backed coverage for next-over submissions and realtime leaderboard events. Full regression passed (30 tests); lint and build passed.
 - Commit: pending.
 
+### Sprint 10: offline scorecard PWA
+
+- Goal: provide an installable app shell and make the last loaded match scorecard readable after a network loss.
+- Results: added a web app manifest, SVG app icon, service worker caching for the shell/assets, network-first caching for `GET /api/matches`, offline fallback to the saved match response, and an offline status label. The browser install prompt is shown where supported. Service-worker tests cover shell caching and offline scorecard fallback; full regression passed (32 tests); lint and production build passed. Manual offline browser verification remains pending.
+- Commit: pending.
+
 ### Data integrity follow-up: T20 innings and grounded scorer data
 
 - Goal: stop the demo score at valid T20 innings boundaries and make top-scorer answers available from stored ball events.

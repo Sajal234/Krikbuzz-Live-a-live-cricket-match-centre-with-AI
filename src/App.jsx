@@ -31,6 +31,8 @@ function App() {
   const [authMode, setAuthMode] = useState('login')
   const [tab, setTab] = useState('chat')
   const [connection, setConnection] = useState('connecting')
+  const [online, setOnline] = useState(navigator.onLine)
+  const [installPrompt, setInstallPrompt] = useState(null)
   const [lastSeq, setLastSeq] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -45,6 +47,28 @@ function App() {
   const [leaderboardLoading, setLeaderboardLoading] = useState(false)
   const sequence = useRef(0)
   const chatEnd = useRef(null)
+
+  useEffect(() => {
+    const updateOnline = () => setOnline(navigator.onLine)
+    const captureInstall = (event) => {
+      event.preventDefault()
+      setInstallPrompt(event)
+    }
+    window.addEventListener('online', updateOnline)
+    window.addEventListener('offline', updateOnline)
+    window.addEventListener('beforeinstallprompt', captureInstall)
+    return () => {
+      window.removeEventListener('online', updateOnline)
+      window.removeEventListener('offline', updateOnline)
+      window.removeEventListener('beforeinstallprompt', captureInstall)
+    }
+  }, [])
+
+  async function installApp() {
+    if (!installPrompt) return
+    await installPrompt.prompt()
+    setInstallPrompt(null)
+  }
 
   const loadMatches = useCallback(async () => {
     try {
@@ -121,7 +145,7 @@ function App() {
         loadLeaderboard(match.id)
         setMessages(chatData.messages)
       } catch (err) {
-        if (active) setError(err.message)
+        if (active && navigator.onLine) setError(err.message)
       }
     }
     const connect = () => {
@@ -235,6 +259,8 @@ function App() {
         <a className="brand" href="#top" aria-label="Krikbuzz Live home"><span className="brand-mark">K</span><span>KRIKBUZZ<span className="brand-light"> LIVE</span></span></a>
         <div className="top-actions">
           <span className={`connection ${connection}`}><i />{connection === 'live' ? 'LIVE' : 'RECONNECTING'}</span>
+          {!online && <span className="offline-indicator" role="status" title="Showing the last saved match scorecard">OFFLINE</span>}
+          {online && installPrompt && <button className="install-app" onClick={installApp}>Install app</button>}
           {user ? <button className="user-chip" onClick={logout} title="Log out">{user.name || user.email}<span>↗</span></button>
             : <button className="sign-in" onClick={() => { setAuthMode('login'); setAuthOpen(true) }}>Sign in <span>↗</span></button>}
         </div>

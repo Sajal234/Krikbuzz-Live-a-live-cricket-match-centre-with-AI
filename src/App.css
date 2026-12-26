@@ -4,6 +4,8 @@
 .brand-mark { background: #d5f55e; border-radius: 8px; width: 34px; height: 34px; display: grid; place-items: center; font-size: 19px; letter-spacing: -.08em; transform: rotate(-5deg); }
 .brand-light { color: #87938c; font-weight: 700; }
 .top-actions { display: flex; align-items: center; gap: 18px; }
+.offline-indicator,.install-app { border: 1px solid #dfe4db; border-radius: 8px; padding: 8px 10px; color: #51634e; background: #f2f7e6; font: 700 9px/1 var(--mono); letter-spacing: .03em; white-space: nowrap; }
+.install-app { cursor: pointer; background: #d5f55e; color: #1f2c17; font-family: var(--sans); font-size: 10px; }
 .connection { font: 700 10px/1 var(--mono); letter-spacing: .08em; display: flex; align-items: center; gap: 7px; color: #87938c; }
 .connection i,.live-pill i,.live-dot { width: 7px; height: 7px; border-radius: 50%; background: #d5f55e; display: inline-block; box-shadow: 0 0 0 3px rgba(213,245,94,.18); }
 .connection.reconnecting i { background: #e6a742; box-shadow: 0 0 0 3px rgba(230,167,66,.16); }
