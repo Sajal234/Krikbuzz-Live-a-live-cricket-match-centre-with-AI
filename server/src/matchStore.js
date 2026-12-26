@@ -129,6 +129,79 @@ export function createMatchStore(db) {
     return result.rowCount ? Number(result.rows[0].last_seq) : null;
   }
 
+  async function getInningsSummaryFacts(matchId, innings, cycle) {
+    const result = await db.query(
+      `SELECT m.home_team, m.away_team,
+              COALESCE(SUM(b.total_runs), 0)::int AS runs,
+              COUNT(*) FILTER (WHERE b.is_wicket)::int AS wickets,
+              COUNT(*) FILTER (WHERE b.is_legal)::int AS legal_balls
+       FROM matches m LEFT JOIN balls b
+         ON b.match_id = m.id AND b.innings = $2 AND b.cycle = $3
+       WHERE m.id = $1 GROUP BY m.id`,
+      [matchId, innings, cycle],
+    );
+    if (!result.rowCount) return null;
+    const row = result.rows[0];
+    const battingTeam = innings === 1 ? row.home_team : row.away_team;
+    const [scorer, bowler, bestOver] = await Promise.all([
+      db.query(
+        `SELECT striker AS name, SUM(batter_runs)::int AS runs
+         FROM balls WHERE match_id = $1 AND innings = $2 AND cycle = $3 AND striker IS NOT NULL
+         GROUP BY striker ORDER BY runs DESC, name ASC LIMIT 1`,
+        [matchId, innings, cycle],
+      ),
+      db.query(
+        `SELECT bowler AS name, COUNT(*) FILTER (WHERE is_wicket)::int AS wickets
+         FROM balls WHERE match_id = $1 AND innings = $2 AND cycle = $3 AND bowler IS NOT NULL
+         GROUP BY bowler ORDER BY wickets DESC, name ASC LIMIT 1`,
+        [matchId, innings, cycle],
+      ),
+      db.query(
+        `SELECT over_number AS over, SUM(total_runs)::int AS runs
+         FROM balls WHERE match_id = $1 AND innings = $2 AND cycle = $3
+         GROUP BY over_number ORDER BY runs DESC, over_number ASC LIMIT 1`,
+        [matchId, innings, cycle],
+      ),
+    ]);
+    return {
+      matchId,
+      cycle,
+      innings,
+      team: battingTeam,
+      score: { runs: row.runs, wickets: row.wickets, overs: `${Math.floor(row.legal_balls / 6)}.${row.legal_balls % 6}` },
+      topScorer: scorer.rows[0] ?? null,
+      topBowler: bowler.rows[0] ?? null,
+      bestOver: bestOver.rows[0] ?? null,
+    };
+  }
+
+  async function saveInningsSummary(summary) {
+    const saved = await db.query(
+      `INSERT INTO innings_summaries (match_id, cycle, innings, team, score_runs, wickets, overs, highlights)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb)
+       ON CONFLICT (match_id, cycle, innings) DO NOTHING
+       RETURNING match_id, cycle, innings, team, score_runs, wickets, overs, highlights, created_at`,
+      [summary.matchId, summary.cycle, summary.innings, summary.team, summary.score.runs,
+        summary.score.wickets, summary.score.overs, JSON.stringify(summary.highlights)],
+    );
+    if (saved.rowCount) return toSummary(saved.rows[0]);
+    const existing = await db.query(
+      `SELECT match_id, cycle, innings, team, score_runs, wickets, overs, highlights, created_at
+       FROM innings_summaries WHERE match_id = $1 AND cycle = $2 AND innings = $3`,
+      [summary.matchId, summary.cycle, summary.innings],
+    );
+    return existing.rowCount ? toSummary(existing.rows[0]) : null;
+  }
+
+  async function listInningsSummaries(matchId) {
+    const result = await db.query(
+      `SELECT match_id, cycle, innings, team, score_runs, wickets, overs, highlights, created_at
+       FROM innings_summaries WHERE match_id = $1 ORDER BY cycle DESC, innings DESC LIMIT 10`,
+      [matchId],
+    );
+    return result.rows.map(toSummary);
+  }
+
   async function saveCommentary(matchId, seq, commentary) {
     await db.query('UPDATE balls SET commentary = $3 WHERE match_id = $1 AND seq = $2', [matchId, seq, commentary]);
   }
@@ -270,7 +343,7 @@ export function createMatchStore(db) {
           nextStriker, nextNonStriker, nextBatterIndex],
       );
       await client.query('COMMIT');
-      return { ...toBall(row.rows[0]), overComplete };
+      return { ...toBall(row.rows[0]), overComplete, inningsComplete };
     } catch (error) {
       await client.query('ROLLBACK');
       throw error;
@@ -279,5 +352,20 @@ export function createMatchStore(db) {
     }
   }
 
-  return { listMatches, getBalls, hasMatch, getLatestSeq, addBall, saveCommentary, getFacts };
+  return {
+    listMatches, getBalls, hasMatch, getLatestSeq, addBall, saveCommentary, getFacts,
+    getInningsSummaryFacts, saveInningsSummary, listInningsSummaries,
+  };
+}
+
+function toSummary(row) {
+  return {
+    matchId: row.match_id,
+    cycle: row.cycle,
+    innings: row.innings,
+    team: row.team,
+    score: { runs: row.score_runs, wickets: row.wickets, overs: row.overs },
+    highlights: row.highlights,
+    createdAt: row.created_at,
+  };
 }

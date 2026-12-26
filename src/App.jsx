@@ -24,6 +24,7 @@ function App() {
   const [match, setMatch] = useState(null)
   const [balls, setBalls] = useState([])
   const [leaderboard, setLeaderboard] = useState([])
+  const [inningsSummary, setInningsSummary] = useState(null)
   const [messages, setMessages] = useState([])
   const [user, setUser] = useState(savedUser)
   const [token, setToken] = useState(() => localStorage.getItem('krikbuzz-token'))
@@ -123,6 +124,8 @@ function App() {
         ? current : [...current, event.message].slice(-80))
     } else if (event.type === 'leaderboard') {
       loadLeaderboard(match?.id)
+    } else if (event.type === 'inningsSummary') {
+      setInningsSummary(event.summary)
     }
   }, [loadLeaderboard, loadMatches, match?.id])
 
@@ -134,9 +137,10 @@ function App() {
     let retryTimer
     const loadData = async () => {
       try {
-        const [ballData, chatData] = await Promise.all([
+        const [ballData, chatData, summaryData] = await Promise.all([
           api(`/api/matches/${match.id}/balls?since=0`),
           api(`/api/matches/${match.id}/chat`),
+          api(`/api/matches/${match.id}/summaries`),
         ])
         if (!active) return
         setBalls(ballData.balls)
@@ -144,6 +148,7 @@ function App() {
         setLastSeq(sequence.current)
         loadLeaderboard(match.id)
         setMessages(chatData.messages)
+        setInningsSummary(summaryData.summaries[0] || null)
       } catch (err) {
         if (active && navigator.onLine) setError(err.message)
       }
@@ -284,6 +289,11 @@ function App() {
             </div>
             <div className="score-footer"><span>Ball-by-ball updates are live</span><span>Sequence <b>#{lastSeq}</b></span></div>
           </section>
+
+          {inningsSummary && <section className="panel innings-summary" aria-label="Latest innings summary" aria-live="polite">
+            <div className="panel-heading"><div><p className="eyebrow">INNINGS {inningsSummary.innings} · CYCLE {inningsSummary.cycle}</p><h2>{inningsSummary.team} — {inningsSummary.score.runs}/{inningsSummary.score.wickets}</h2></div><span className="summary-badge">3 highlights</span></div>
+            <ul>{inningsSummary.highlights.map((highlight, index) => <li key={`${inningsSummary.cycle}-${inningsSummary.innings}-${index}`}>{highlight}</li>)}</ul>
+          </section>}
 
           <section className="player-scorecards" aria-label="Live player scorecards">
             <section className="panel player-card">

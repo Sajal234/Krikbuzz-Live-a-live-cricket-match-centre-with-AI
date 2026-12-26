@@ -8,12 +8,12 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 | 1. Backend foundation | Express server, `/api/health`, config validation, API test harness | health contract test; lint + build + regression | Done locally |
 | 2. Persistence and auth | PostgreSQL schema/migrations, signup/login, bearer auth, fan/admin server roles | auth integration tests, invalid input/role tests, regression | Done locally |
 | 3. Match and scoring | demo match, ball event model, legal-ball scoring, simulator, persisted sequence | scoring unit tests, simulator/integration checks, regression | Done; T20 innings/cycles and batter stats covered |
-| 4. Live delivery | Raw WebSocket `/ws`, one-second fan-out, reconnect replay from `since` | contract/reconnect integration tests; multi-client smoke/load check; regression | Implemented; 2-client tests pass; 50-client latency check pending |
+| 4. Live delivery | Raw WebSocket `/ws`, one-second fan-out, reconnect replay from `since` | contract/reconnect integration tests; multi-client smoke/load check; regression | Done; 50-client check passed in Sprint 13 |
 | 5. Predictions | lock on over start, one prediction/fan/over, scoring, leaderboard | lock/duplicate/scoring tests, regression | Done locally |
 | 6. Fan chat | persisted realtime chat, five messages per ten seconds, AI moderation / HTTP 422 | rate-limit/moderation/API tests, regression | Implemented; provider-outage fallback in Sprint 11 |
 | 7. AI features | provider-neutral Gemini adapter, per-ball commentary, grounded Q&A/refusal | adapter mock tests, grounding/refusal tests, regression | Done locally; Gemini generation returns HTTP 503 |
 | 8. Product polish | responsive match-centre UI, accessibility/loading/empty/error states | browser/e2e checks, responsive smoke, full regression | Done locally |
-| 9. Bonus and scale | innings summary; one explicit bonus feature; optional Redis pub/sub only if core is done | live demo checks; scale/reconnect checks if G1 is attempted | Offline PWA implemented; innings summary and 50-client validation remain |
+| 9. Bonus and scale | innings summary; one explicit bonus feature; optional Redis pub/sub only if core is done | live demo checks; scale/reconnect checks if G1 is attempted | Offline PWA and G2 innings summary done; 50-client check passed; manual PWA check remains |
 | 10. Submission | deployment, README/architecture/AI usage log, smoke checks and walkthrough prep | public repo and live URL work in clean browser; final test suite | Planned |
 
 ## Sprint log
@@ -107,6 +107,12 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 - Goal: verify all connected fans receive the same ball within one second and reconnect replay is ordered.
 - Results: added `npm run check:realtime`, a repeatable 50-client load check against the running API. Ball WebSocket events carry a server `publishedAt` timestamp for direct fan-out measurement. The hub coalesces the initial latest-sequence lookup and skips redundant DB replay when a client is already current. Latest run: 50/50 clients received the same ball; max publish-to-client latency 6 ms, average 2.4 ms; reconnect replayed the missed ball in sequence. Full regression passed (36 tests); lint and build passed.
 - Commit: `250cfa7`.
+
+### Sprint 14: grounded innings summaries (G2)
+
+- Goal: generate and persist three useful highlights when a T20 innings ends, show them immediately and after reload, and keep the feature available if Gemini is down.
+- Results: innings completion triggers a non-blocking summary job. PostgreSQL scorecard facts supply the team, total, top scorer, top wicket-taker, and highest-scoring over. Gemini returns three structured highlights; number and player-name checks reject unsupported output and select deterministic facts instead. Summaries are saved once by match/cycle/innings, delivered as a WebSocket event, and restored from `GET /api/matches/:id/summaries`. Unit tests cover AI outage and hallucinated figures; a Neon integration test covers fact aggregation, idempotent persistence, history API, and missing match. Full regression passed (41 tests, 0 skipped); lint and production build passed.
+- Commit: pending commit.
 
 ### Data integrity follow-up: T20 innings and grounded scorer data
 

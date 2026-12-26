@@ -68,5 +68,22 @@ export function createGeminiProvider({ apiKey, model = 'gemini-3.5-flash-lite', 
     return result;
   }
 
-  return { moderate, commentary, answer };
+  async function inningsSummary(facts) {
+    const result = await generateJson({
+      system: 'Summarize only the supplied completed cricket innings facts. Return exactly three concise highlights. Do not invent player names or statistics.',
+      input: JSON.stringify(facts),
+      schema: {
+        type: 'OBJECT',
+        properties: { highlights: { type: 'ARRAY', items: { type: 'STRING' } } },
+        required: ['highlights'],
+      },
+    });
+    if (!Array.isArray(result.highlights) || result.highlights.length !== 3
+      || result.highlights.some((highlight) => typeof highlight !== 'string')) {
+      throw new Error('Gemini innings summary had an invalid shape');
+    }
+    return result;
+  }
+
+  return { moderate, commentary, answer, inningsSummary };
 }

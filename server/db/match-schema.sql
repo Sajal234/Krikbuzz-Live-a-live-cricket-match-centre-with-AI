@@ -68,6 +68,19 @@ DO $$ BEGIN
   END IF;
 END $$;
 
+CREATE TABLE IF NOT EXISTS innings_summaries (
+  match_id TEXT NOT NULL REFERENCES matches(id) ON DELETE CASCADE,
+  cycle INTEGER NOT NULL CHECK (cycle > 0),
+  innings INTEGER NOT NULL CHECK (innings IN (1, 2)),
+  team TEXT NOT NULL,
+  score_runs INTEGER NOT NULL CHECK (score_runs >= 0),
+  wickets INTEGER NOT NULL CHECK (wickets >= 0),
+  overs TEXT NOT NULL,
+  highlights JSONB NOT NULL CHECK (jsonb_typeof(highlights) = 'array'),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (match_id, cycle, innings)
+);
+
 CREATE TABLE IF NOT EXISTS chat_messages (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   match_id TEXT NOT NULL REFERENCES matches(id) ON DELETE CASCADE,

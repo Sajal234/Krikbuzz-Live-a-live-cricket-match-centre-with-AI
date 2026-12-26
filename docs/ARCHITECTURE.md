@@ -13,6 +13,7 @@ React + Vite client
                     ├─ WebSocket match room
                     ├─ cricket scoring and sequence
                     ├─ AI provider adapter
+                    ├─ innings summary worker
                     └─ PostgreSQL
 ```
 
@@ -29,6 +30,8 @@ Feature code calls a provider-neutral interface (commentary, answer, moderation,
 ## Offline client behavior
 
 The browser service worker caches the static app shell and the latest public `GET /api/matches` response. On network failure it serves that saved response so the scoreboard and player cards remain readable; live ball delivery, chat, predictions, and AI calls still require a connection.
+
+When an innings ends, the API starts a summary job without blocking ball delivery. It aggregates the final score, leading scorer, leading wicket-taker, and best-scoring over from stored balls. Gemini may phrase three highlights, but a validation step checks all numbers and requires the leading player names to appear. If generation fails or fails those checks, deterministic scorecard highlights are saved. The summary is unique per match, cycle, and innings, sent over WebSocket, and available from `GET /api/matches/:id/summaries` after reload.
 
 Ball WebSocket messages include `publishedAt`, a server epoch timestamp used by the repeatable 50-client check to measure post-commit fan-out. The hub shares the startup latest-sequence lookup between concurrent connections and skips database replay for clients already at the latest sequence.
 

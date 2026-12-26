@@ -4,6 +4,7 @@ import { createMatchStore } from './matchStore.js';
 import { createPredictionStore } from './predictions.js';
 import { createChatService } from './chat.js';
 import { createAskService } from './ask.js';
+import { createInningsSummaryService } from './inningsSummary.js';
 
 export function createApp({ db, jwtSecret, ai, broadcast = () => {}, simulateMatch = async () => null } = {}) {
   const app = express();
@@ -51,6 +52,7 @@ export function createApp({ db, jwtSecret, ai, broadcast = () => {}, simulateMat
   if (db) {
     const matches = createMatchStore(db);
     const predictions = createPredictionStore(db);
+    const summaries = createInningsSummaryService(matches, ai ?? {});
     app.get('/api/matches', async (_request, response, next) => {
       try {
         response.json({ matches: await matches.listMatches() });
@@ -96,6 +98,15 @@ export function createApp({ db, jwtSecret, ai, broadcast = () => {}, simulateMat
         response.json({ leaderboard: await predictions.leaderboard(request.params.id) });
       } catch (error) {
         next(error);
+      }
+    });
+    app.get('/api/matches/:id/summaries', async (request, response, next) => {
+      try {
+        const exists = await db.query('SELECT 1 FROM matches WHERE id = $1', [request.params.id]);
+        if (!exists.rowCount) return response.status(404).json({ error: 'Match not found' });
+        return response.json({ summaries: await summaries.list(request.params.id) });
+      } catch (error) {
+        return next(error);
       }
     });
     if (ai && jwtSecret) {

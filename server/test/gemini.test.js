@@ -70,4 +70,21 @@ describe('Gemini moderation adapter', () => {
       supported: true,
     });
   });
+
+  it('requests exactly three innings highlights as structured JSON', async () => {
+    const provider = createGeminiProvider({
+      apiKey: 'test-key',
+      fetchImpl: async (_url, options) => {
+        const body = JSON.parse(options.body);
+        assert.equal(body.generationConfig.responseMimeType, 'application/json');
+        return {
+          ok: true,
+          json: async () => ({ candidates: [{ content: { parts: [{ text: '{"highlights":["one","two","three"]}' }] } }] }),
+        };
+      },
+    });
+    assert.deepEqual(await provider.inningsSummary({ score: { runs: 10 } }), {
+      highlights: ['one', 'two', 'three'],
+    });
+  });
 });
