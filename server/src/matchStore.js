@@ -124,6 +124,11 @@ export function createMatchStore(db) {
     return result.rowCount > 0;
   }
 
+  async function getLatestSeq(matchId) {
+    const result = await db.query('SELECT last_seq FROM matches WHERE id = $1', [matchId]);
+    return result.rowCount ? Number(result.rows[0].last_seq) : null;
+  }
+
   async function saveCommentary(matchId, seq, commentary) {
     await db.query('UPDATE balls SET commentary = $3 WHERE match_id = $1 AND seq = $2', [matchId, seq, commentary]);
   }
@@ -274,5 +279,5 @@ export function createMatchStore(db) {
     }
   }
 
-  return { listMatches, getBalls, hasMatch, addBall, saveCommentary, getFacts };
+  return { listMatches, getBalls, hasMatch, getLatestSeq, addBall, saveCommentary, getFacts };
 }

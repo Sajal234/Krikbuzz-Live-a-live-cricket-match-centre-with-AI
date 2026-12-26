@@ -7,6 +7,20 @@ function messageFor(event) {
 export function attachRealtime(server, matchStore) {
   const wss = new WebSocketServer({ noServer: true });
   const rooms = new Map();
+  const latestSeqByMatch = new Map();
+  const latestSeqLoads = new Map();
+
+  async function latestSeq(matchId) {
+    if (latestSeqByMatch.has(matchId)) return latestSeqByMatch.get(matchId);
+    if (!latestSeqLoads.has(matchId)) {
+      const load = matchStore.getLatestSeq(matchId).then((seq) => {
+        latestSeqByMatch.set(matchId, seq);
+        return seq;
+      }).finally(() => latestSeqLoads.delete(matchId));
+      latestSeqLoads.set(matchId, load);
+    }
+    return latestSeqLoads.get(matchId);
+  }
 
   server.on('upgrade', async (request, socket, head) => {
     const url = new URL(request.url, 'http://localhost');
@@ -44,7 +58,8 @@ export function attachRealtime(server, matchStore) {
     });
 
     try {
-      const history = await matchStore.getBalls(matchId, since);
+      const currentSeq = await latestSeq(matchId);
+      const history = since >= currentSeq ? [] : await matchStore.getBalls(matchId, since);
       for (const ball of history) send(entry, ball);
       for (const ball of entry.pending) send(entry, ball);
       entry.pending = [];
@@ -63,9 +78,14 @@ export function attachRealtime(server, matchStore) {
   }
 
   function broadcast(matchId, ball) {
+    if (Number.isSafeInteger(ball.seq)) {
+      latestSeqByMatch.set(matchId, Math.max(latestSeqByMatch.get(matchId) ?? 0, ball.seq));
+    }
+    const event = ball.type ? ball : { type: 'ball', ...ball };
+    const outbound = event.type === 'ball' ? { ...event, publishedAt: Date.now() } : event;
     for (const entry of rooms.get(matchId) ?? []) {
-      if (entry.ready) send(entry, ball);
-      else entry.pending.push(ball);
+      if (entry.ready) send(entry, outbound);
+      else entry.pending.push(outbound);
     }
   }
 

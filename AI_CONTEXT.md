@@ -25,7 +25,7 @@ Mobile-first live cricket centre with fan/admin auth; simulated always-live `dem
 - Vite React JavaScript app and Express API exist. The client connects auth, scoreboard, ball feed, predictions, leaderboard, chat, and Ask the match to the backend. PostgreSQL schema/database adapter, auth routes, demo match, ball sequence store, cricket score calculator, 3-second simulator, history endpoints, raw WebSocket fan-out/replay, predictions, persistent chat/rate limits, AI moderation with a provider-outage fallback, async commentary, SQL-grounded Q&A, and the offline scorecard PWA are implemented.
 - `origin` points to the user-supplied GitHub repository. `.env` is local and ignored; it contains the user's Neon URL and a locally generated JWT secret. Never read or print it in outputs.
 - Neon connectivity and schema migration succeeded. Current tests include live PostgreSQL integration.
-- Current checks: full `npm test` passed (35 tests, 0 skipped); lint and production build passed. Current batter and top-scorer questions use stored PostgreSQL facts with broader phrase matching and are independent of Gemini. Live API checks returned correct answers to “Who are the current batters?” and “Who scored highest?”. The local Gemini default is `gemini-3.5-flash-lite`: it returned one structured success, while subsequent calls saw 503; `gemini-3.8-flash` returned 429. An authenticated local API chat smoke test returned 201 in about 1.8 seconds using moderation fallback. Prediction targets follow the unopened-over window, leaderboard refreshes on prediction and over completion, and the PWA caches the app shell and latest match response. Chat's local moderation fallback only covers clear rule-based abuse.
+- Current checks: full `npm test` passed (36 tests, 0 skipped); lint and production build passed. The 50-client realtime check measured 50/50 receipt of the same sequence with 6 ms max and 2.4 ms average from server publish to client receive; reconnect replay delivered the missed ball in order. Current batter and top-scorer Q&A use stored PostgreSQL facts. The local Gemini default is `gemini-3.5-flash-lite`: availability was intermittent (one structured success, later 503); `gemini-3.8-flash` returned 429. An authenticated local API chat smoke test returned 201 in about 1.8 seconds using moderation fallback. Prediction window, leaderboard refresh, and offline PWA are implemented. Chat fallback covers only clear rule-based abuse.
 
 ## Work protocol
 
@@ -47,7 +47,7 @@ Mobile-first live cricket centre with fan/admin auth; simulated always-live `dem
 
 ## Remaining work
 
-1. Run a repeatable 50-client WebSocket delivery latency and reconnect/replay check; fix any delivery beyond the one-second brief target.
+1. Done: repeatable 50-client WebSocket delivery latency and reconnect/replay check; latest run measured 6 ms maximum post-publish latency, 50/50 recipients, and ordered reconnect replay.
 2. Complete a manual offline-browser check for the PWA and confirm the installed app opens the cached match scorecard.
 3. Add G2's three-highlight innings summary, with a grounded deterministic fallback while Gemini is unavailable.
 4. Consider wicket push notifications or voice Ask the match as an additional bonus; the offline PWA already satisfies the brief's “any bonus feature” item when verified live.

@@ -102,6 +102,12 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 - Results: added deterministic intent matches for “Who are the current batters?”, “Who's batting now?”, and “Who scored highest?”; these routes bypass Gemini. Live API checks returned current batter and top scorer facts from PostgreSQL. The app default/local model is `gemini-3.5-flash-lite`, which returned one structured response during a live check; later calls to it returned 503, while `gemini-3.8-flash` returned 429. Full regression passed (35 tests); lint and build passed.
 - Commit: `4dd333a`.
 
+### Sprint 13: 50-client realtime fan-out check
+
+- Goal: verify all connected fans receive the same ball within one second and reconnect replay is ordered.
+- Results: added `npm run check:realtime`, a repeatable 50-client load check against the running API. Ball WebSocket events carry a server `publishedAt` timestamp for direct fan-out measurement. The hub coalesces the initial latest-sequence lookup and skips redundant DB replay when a client is already current. Latest run: 50/50 clients received the same ball; max publish-to-client latency 6 ms, average 2.4 ms; reconnect replayed the missed ball in sequence. Full regression passed (36 tests); lint and build passed.
+- Commit: pending.
+
 ### Data integrity follow-up: T20 innings and grounded scorer data
 
 - Goal: stop the demo score at valid T20 innings boundaries and make top-scorer answers available from stored ball events.

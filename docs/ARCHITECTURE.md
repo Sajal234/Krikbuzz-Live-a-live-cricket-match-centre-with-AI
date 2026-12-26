@@ -30,6 +30,8 @@ Feature code calls a provider-neutral interface (commentary, answer, moderation,
 
 The browser service worker caches the static app shell and the latest public `GET /api/matches` response. On network failure it serves that saved response so the scoreboard and player cards remain readable; live ball delivery, chat, predictions, and AI calls still require a connection.
 
+Ball WebSocket messages include `publishedAt`, a server epoch timestamp used by the repeatable 50-client check to measure post-commit fan-out. The hub shares the startup latest-sequence lookup between concurrent connections and skips database replay for clients already at the latest sequence.
+
 ## Contract preservation
 
 Keep endpoint paths, request fields, sequence behavior, and response shapes exactly as in the challenge brief. Record any implementation choice or deviation in `DECISIONS.md` and test it.

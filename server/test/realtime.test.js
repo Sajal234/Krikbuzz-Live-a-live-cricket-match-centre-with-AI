@@ -48,7 +48,7 @@ function nextBalls(ws, count, timeoutMs = 900) {
 
 describe('WebSocket live feed', () => {
   it('fans out a ball to every connected client', async () => {
-    const room = await makeHub({ hasMatch: async () => true, getBalls: async () => [] });
+    const room = await makeHub({ hasMatch: async () => true, getLatestSeq: async () => 0, getBalls: async () => [] });
     const first = new WebSocket(`${room.url}?matchId=demo&since=0`);
     const second = new WebSocket(`${room.url}?matchId=demo&since=0`);
     try {
@@ -56,7 +56,10 @@ describe('WebSocket live feed', () => {
       const messages = Promise.all([nextBall(first), nextBall(second)]);
       room.hub.broadcast('demo', { seq: 1, outcome: '4' });
       const [a, b] = await messages;
-      assert.deepEqual(a, { type: 'ball', seq: 1, outcome: '4' });
+      assert.equal(a.type, 'ball');
+      assert.equal(a.seq, 1);
+      assert.equal(a.outcome, '4');
+      assert.ok(Number.isSafeInteger(a.publishedAt));
       assert.deepEqual(b, a);
     } finally {
       first.close();
@@ -66,7 +69,7 @@ describe('WebSocket live feed', () => {
   });
 
   it('delivers unsequenced leaderboard refreshes without changing ball replay sequence', async () => {
-    const room = await makeHub({ hasMatch: async () => true, getBalls: async () => [] });
+    const room = await makeHub({ hasMatch: async () => true, getLatestSeq: async () => 0, getBalls: async () => [] });
     const ws = new WebSocket(`${room.url}?matchId=demo&since=0`);
     try {
       await once(ws, 'open');
@@ -76,7 +79,10 @@ describe('WebSocket live feed', () => {
 
       const ball = nextBall(ws);
       room.hub.broadcast('demo', { seq: 1, outcome: '1' });
-      assert.deepEqual(await ball, { type: 'ball', seq: 1, outcome: '1' });
+      const delivered = await ball;
+      assert.equal(delivered.type, 'ball');
+      assert.equal(delivered.seq, 1);
+      assert.ok(Number.isSafeInteger(delivered.publishedAt));
     } finally {
       ws.close();
       await room.close();
@@ -90,6 +96,7 @@ describe('WebSocket live feed', () => {
     const historyStarted = new Promise((resolve) => { markHistoryStarted = resolve; });
     const room = await makeHub({
       hasMatch: async () => true,
+      getLatestSeq: async () => 2,
       getBalls: async () => {
         markHistoryStarted();
         await historyGate;
@@ -108,6 +115,26 @@ describe('WebSocket live feed', () => {
       assert.ok(balls.every((ball) => ball.type === 'ball'));
     } finally {
       releaseHistory();
+      ws.close();
+      await room.close();
+    }
+  });
+
+  it('skips redundant database replay for a client already at the latest sequence', async () => {
+    let replayQueries = 0;
+    const room = await makeHub({
+      hasMatch: async () => true,
+      getLatestSeq: async () => 42,
+      getBalls: async () => { replayQueries += 1; return []; },
+    });
+    const ws = new WebSocket(`${room.url}?matchId=demo&since=42`);
+    try {
+      await once(ws, 'open');
+      const received = nextBall(ws);
+      room.hub.broadcast('demo', { seq: 43, outcome: '1' });
+      assert.equal((await received).seq, 43);
+      assert.equal(replayQueries, 0);
+    } finally {
       ws.close();
       await room.close();
     }
