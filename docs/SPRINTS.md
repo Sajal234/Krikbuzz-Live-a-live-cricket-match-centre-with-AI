@@ -124,7 +124,13 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 
 - Goal: document AI inputs and guardrails, data model/deployment trade-offs, the required three-line project description, and a concise 15–20 minute walkthrough.
 - Results: added `docs/AI_USAGE.md`, `docs/WALKTHROUGH.md`, and `docs/PWA_MANUAL_CHECK.md`; moved the main architecture document to the root as required by the submission checklist; README now links setup, account testing, model usage, and walkthrough docs. Manual browser installation/offline toggle remains outstanding because the browser surface was unavailable in this development session; automated service-worker checks passed in the latest 43-test regression.
-- Commit: pending documentation commit.
+- Commit: `bb05a5c` (deployment origin clarification: `922623f`).
+
+### Sprint 17: readable summaries and always-present commentary
+
+- Goal: fix the innings summary contrast issue and ensure every ball has useful commentary even when Gemini is unavailable.
+- Results: made the summary panel's dark background override the generic panel rule and increased highlight contrast. Added four random text options for wickets, wides, no-balls, 0–6 run outcomes, and other totals. The fallback is persisted/broadcast immediately; Gemini can replace it after a successful response. Targeted commentary tests passed (3); full regression passed (46 tests, 0 skipped); lint and production build passed.
+- Commit: pending commit.
 
 ### Data integrity follow-up: T20 innings and grounded scorer data
 

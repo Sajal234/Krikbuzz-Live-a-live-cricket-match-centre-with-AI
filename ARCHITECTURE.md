@@ -38,7 +38,7 @@ If two backend instances are added, a client may connect to either one. Persist 
 
 ## AI boundary
 
-Feature code calls a provider-neutral interface (commentary, answer, moderation, summary). Provider modules translate to Gemini or Claude request formats. Keys and provider SDKs remain in the backend. Each call receives only the data it needs. The live score path never awaits AI. Chat tries AI moderation first, then uses a small local fallback for explicit abuse when the provider is unavailable. Questions about the current batters, top scorer, and top wicket-taker are answered directly from PostgreSQL facts without a model call; other supported Q&A fetches trusted facts before asking the model to phrase the answer. Model JSON/schema validation does not replace factual checks.
+Feature code calls a provider-neutral interface (commentary, answer, moderation, summary). Provider modules translate to Gemini or Claude request formats. Keys and provider SDKs remain in the backend. Each call receives only the data it needs. The live score path never awaits AI. Every ball gets one random outcome-specific local commentary line immediately; Gemini may replace it asynchronously after a successful generation. Chat tries AI moderation first, then uses a small local fallback for explicit abuse when the provider is unavailable. Questions about the current batters, top scorer, and top wicket-taker are answered directly from PostgreSQL facts without a model call; other supported Q&A fetches trusted facts before asking the model to phrase the answer. Model JSON/schema validation does not replace factual checks.
 
 ## Offline client behavior
 

@@ -52,3 +52,9 @@ Mobile-first live cricket centre with fan/admin auth; simulated always-live `dem
 3. Deployment configs, `npm start`, exact-origin API CORS, and Render/Vercel setup docs are prepared. Latest regression passed (43 tests, 0 skipped); lint and build passed. Create the actual Render and Vercel services, add the external database and model key in the host dashboards, set the final Vercel origin on Render, then run public-link checks.
 4. Finish the manual offline-browser check for the PWA and confirm the installed app opens the cached match scorecard. Automated service-worker tests pass; manual check steps are documented because browser access was unavailable in this session.
 5. Walkthrough outline, AI usage log, data model, deployment trade-offs, and three-line project description are documented; rehearse them and make sure the participant can explain each decision.
+
+## Latest change after Sprint 16
+
+- Fixed innings summary card contrast after browser review: `.panel` had overridden the card background, making its pale text nearly invisible. The card now explicitly wins the shared panel style and uses higher-contrast highlight text.
+- Added four randomized hard-coded lines for wickets, wides, no-balls, 0–6 batter runs, and other totals. Each ball gets its fallback saved and broadcast immediately; a successful Gemini response may replace it later. Provider failures leave the fallback in place.
+- `node --test server/test/commentary.test.js`, lint, and production build passed; latest full regression passed (46 tests, 0 skipped). The local API reloaded and live balls now return persisted fallback commentary immediately; this focused change is ready for commit/push.

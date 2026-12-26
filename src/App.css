@@ -40,12 +40,12 @@
 .score-footer { border-top: 1px solid rgba(255,255,255,.10); padding: 13px 0; color: #9eaca2; font-size: 10px; }
 .score-footer b { color: #d5f55e; font-family: var(--mono); }
 .player-scorecards { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 18px; margin-top: 18px; }
-.innings-summary { margin-top: 18px; background: #16251e; border-color: #16251e; color: #fff; }
+.panel.innings-summary { margin-top: 18px; background: #16251e; border-color: #16251e; color: #fff; }
 .innings-summary .panel-heading h2 { color: #fff; }
 .innings-summary .eyebrow { color: #d5f55e; }
 .summary-badge { color: #d5f55e; font: 700 9px/1 var(--mono); }
 .innings-summary ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 0; margin: 17px 0 0; list-style: none; }
-.innings-summary li { border-top: 1px solid rgba(255,255,255,.14); padding-top: 12px; color: #c4d0c7; font-size: 11px; line-height: 1.5; }
+.innings-summary li { border-top: 1px solid rgba(255,255,255,.14); padding-top: 12px; color: #e1e9e2; font-size: 12px; line-height: 1.55; }
 .player-card { min-width: 0; padding-bottom: 14px; }
 .scorecard-scroll { max-height: 252px; overflow: auto; margin-top: 13px; overscroll-behavior: contain; border: 1px solid #edf0eb; border-radius: 8px; }
 .player-table { width: 100%; border-collapse: collapse; color: #4c5a50; font: 10px/1.3 var(--mono); white-space: nowrap; }
