@@ -29,6 +29,22 @@ describe('Gemini moderation adapter', () => {
     await assert.rejects(provider.moderate('hello'), /API key is not configured/);
   });
 
+  it('uses the current Gemini Flash model by default', async () => {
+    let requestedUrl;
+    const provider = createGeminiProvider({
+      apiKey: 'test-key',
+      fetchImpl: async (url) => {
+        requestedUrl = url;
+        return {
+          ok: true,
+          json: async () => ({ candidates: [{ content: { parts: [{ text: '{"commentary":"Good timing."}' }] } }] }),
+        };
+      },
+    });
+    await provider.commentary({ seq: 1, outcome: '4' });
+    assert.match(requestedUrl, /models\/gemini-3\.5-flash-lite:generateContent$/);
+  });
+
   it('creates a one-line commentary from a ball event', async () => {
     const provider = createGeminiProvider({
       apiKey: 'test-key',

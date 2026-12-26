@@ -3,10 +3,20 @@ import { z } from 'zod';
 const questionSchema = z.string().trim().min(3).max(300);
 
 function classify(question) {
-  const text = question.toLowerCase();
+  const text = question.toLowerCase()
+    .replace(/\bwho[’']s\b/g, 'who is')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
   if (/most wicket|wicket taker|most dismissals|best bowler/.test(text)) return 'topBowler';
-  if (/who.*batting|who.*crease|currently batting|on strike|at the crease/.test(text)) return 'currentBatters';
-  if (/top scor|highest scor|most runs/.test(text)) return 'topScorer';
+  if (/\b(?:top|highest|leading)\s+(?:run\s+)?(?:scorer|scorers|batter|batters|batsman|batsmen)\b/.test(text)
+    || /\bmost\s+runs\b/.test(text)
+    || /\bwho\s+(?:has\s+)?scored\s+(?:the\s+)?(?:most|highest)(?:\s+runs?)?\b/.test(text)
+    || /\bwhich\s+(?:batter|batsman)\s+(?:has\s+)?(?:scored\s+)?(?:the\s+)?most\b/.test(text)) return 'topScorer';
+  if (/\bwho\s+(?:is\s+|are\s+)?(?:the\s+)?current\s+batters?\b/.test(text)
+    || /\bcurrent\s+batters?\b/.test(text)
+    || /\bwho\s+(?:is\s+|are\s+)?(?:currently\s+|right\s+now\s+|now\s+)?(?:batting|on\s+strike|at\s+the\s+crease|at\s+the\s+wicket)(?:\s+(?:right\s+)?now)?\b/.test(text)
+    || /\bwhich\s+(?:players?|batters?|batsmen)\s+(?:are\s+)?(?:currently\s+|right\s+now\s+)?batting(?:\s+now)?\b/.test(text)
+    || /\bwho.*(?:on\s+strike|at\s+the\s+crease|at\s+the\s+wicket)\b/.test(text)) return 'currentBatters';
   if (/run rate|scoring rate/.test(text)) return 'runRate';
   if (/wicket/.test(text)) return 'wickets';
   if (/over|overs|legal ball/.test(text)) return 'overs';
@@ -38,7 +48,7 @@ function fallback(intent, fact) {
   if (intent === 'runRate') return `The current run rate is ${fact}.`;
   if (intent === 'wickets') return `${fact} wickets have fallen.`;
   if (intent === 'overs') return `${fact} overs have been bowled.`;
-  return 'I can answer questions about the score, wickets, overs, run rate, top scorer, or last ball.';
+  return 'I can answer questions about the score, wickets, overs, run rate, current batters, top scorer, or last ball.';
 }
 
 function isGrounded(answer, fact) {

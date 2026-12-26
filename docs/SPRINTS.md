@@ -96,6 +96,12 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 - Results: AI moderation remains the primary check; a small local rule fallback blocks explicit profanity, insults, and direct threats if the provider fails. Moderation timeout is 2 seconds, shorter than general generation. Full regression passed (34 tests); lint and build passed. Focused fallback tests passed, and a local authenticated API smoke test returned HTTP 201 and persisted a message in about 1.8 seconds. The fallback does not catch every semantic abuse case.
 - Commit: `b1ceb9f`.
 
+### Sprint 12: reliable live-stat questions and Gemini model selection
+
+- Goal: answer current-batter and highest-scorer questions from stored facts across common phrasing, and use a currently available Gemini model for other AI answers.
+- Results: added deterministic intent matches for “Who are the current batters?”, “Who's batting now?”, and “Who scored highest?”; these routes bypass Gemini. Live API checks returned current batter and top scorer facts from PostgreSQL. The app default/local model is `gemini-3.5-flash-lite`, which returned one structured response during a live check; later calls to it returned 503, while `gemini-3.8-flash` returned 429. Full regression passed (35 tests); lint and build passed.
+- Commit: pending.
+
 ### Data integrity follow-up: T20 innings and grounded scorer data
 
 - Goal: stop the demo score at valid T20 innings boundaries and make top-scorer answers available from stored ball events.

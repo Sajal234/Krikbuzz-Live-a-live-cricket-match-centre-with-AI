@@ -19,3 +19,11 @@ Start with one persistent backend service. This avoids Redis and duplicate simul
 ## 2026-12-26: Chat moderation outage fallback
 
 Try AI moderation first with a short timeout. If the provider is unavailable, use local rules to block clear profanity, insults, and direct threats so ordinary chat remains available. The fallback is deliberately small and does not replace semantic AI moderation; mention that limitation in the walkthrough.
+
+## 2026-12-26: Critical match statistics stay deterministic
+
+Answer current batters, highest scorer, and top wicket-taker from the persisted scorecard facts without calling Gemini. Expand intent matching for common phrasing so these live values remain accurate even while generation is rate-limited or unavailable. Use Gemini for phrasing other fact-backed answers, never as the source of scores or names.
+
+## 2026-12-26: Gemini Flash-Lite default
+
+Configure `gemini-3.5-flash-lite` as the default after it returned a structured response with the participant's key. A live `gemini-3.8-flash` request returned HTTP 429, and later Flash-Lite calls returned HTTP 503, so provider availability remains an external limitation. Keep exact score and player-name answers independent from these calls.
