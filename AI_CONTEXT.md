@@ -22,10 +22,10 @@ Mobile-first live cricket centre with fan/admin auth; simulated always-live `dem
 
 - User supplied repo: `https://github.com/Sajal234/Krikbuzz-Live-a-live-cricket-match-centre-with-AI.git`.
 - Local path: `/Users/sajal/Study/Projects/Krikbuzz`.
-- Vite React JavaScript app and Express API exist. The client connects auth, scoreboard, ball feed, predictions, leaderboard, chat, and Ask the match to the backend. PostgreSQL schema/database adapter, auth routes, demo match, ball sequence store, cricket score calculator, 3-second simulator, history endpoints, raw WebSocket fan-out/replay, predictions, persistent chat/rate limits, Gemini moderation, async commentary, and SQL-grounded Q&A are implemented.
+- Vite React JavaScript app and Express API exist. The client connects auth, scoreboard, ball feed, predictions, leaderboard, chat, and Ask the match to the backend. PostgreSQL schema/database adapter, auth routes, demo match, ball sequence store, cricket score calculator, 3-second simulator, history endpoints, raw WebSocket fan-out/replay, predictions, persistent chat/rate limits, AI moderation with a provider-outage fallback, async commentary, SQL-grounded Q&A, and the offline scorecard PWA are implemented.
 - `origin` points to the user-supplied GitHub repository. `.env` is local and ignored; it contains the user's Neon URL and a locally generated JWT secret. Never read or print it in outputs.
 - Neon connectivity and schema migration succeeded. Current tests include live PostgreSQL integration.
-- Current checks: full `npm test` passed (32 tests, 0 skipped); `npm run lint` and `npm run build` passed cleanly. Prediction targets follow the unopened-over window, and the leaderboard refreshes on prediction and over completion. The PWA shell and latest `/api/matches` response are cached for offline scorecards. Migration succeeded. Browser preview confirmed 11-batter and 5-bowler scorecards, stable batters across deliveries, grounded dismissed/top-wicket answers, and fixed-height scroll regions. Gemini API key can list models, but generation requests returned HTTP 503.
+- Current checks: full `npm test` passed (34 tests, 0 skipped); `npm run lint` and `npm run build` passed. An authenticated local API smoke test sent and persisted a fan message (HTTP 201, about 1.8 seconds) while Gemini was unavailable. Prediction targets follow the unopened-over window, and the leaderboard refreshes on prediction and over completion. The PWA shell and latest `/api/matches` response are cached for offline scorecards. Gemini has returned HTTP 503; moderation now times out after 2 seconds and falls back to local checks for clear profanity, insults, and direct threats. That fallback does not catch every semantic abuse case.
 
 ## Work protocol
 
@@ -45,6 +45,11 @@ Mobile-first live cricket centre with fan/admin auth; simulated always-live `dem
 - The demo uses two hard-coded, distinct 11-player XIs. Batters stay in until dismissed, strike rotates on odd runs/end of over, and bowling changes by over. The demo loops through T20 cycles; each innings stops at 20 overs or 10 wickets. `seq` remains monotonic across innings/cycles. Store cycle on balls/predictions so history stays replayable while the active scoreboard counts only the current innings.
 - The offline cached scorecard PWA is implemented as a bonus feature. Next bonus candidate: wicket push notifications; G2 innings summary is a low-complexity good-to-have. Avoid G1 until core behavior is stable.
 
-## Current next action
+## Remaining work
 
-Next: run a 50-client delivery latency check, add an innings summary and one working bonus feature, resolve Gemini generation availability, then deploy and prepare the walkthrough.
+1. Run a repeatable 50-client WebSocket delivery latency and reconnect/replay check; fix any delivery beyond the one-second brief target.
+2. Complete a manual offline-browser check for the PWA and confirm the installed app opens the cached match scorecard.
+3. Add G2's three-highlight innings summary, with a grounded deterministic fallback while Gemini is unavailable.
+4. Consider wicket push notifications or voice Ask the match as an additional bonus; the offline PWA already satisfies the brief's “any bonus feature” item when verified live.
+5. Deploy the persistent API and client, test auth and required routes in an incognito session, and keep the live link available through the contest window.
+6. Prepare the 15–20 minute walkthrough, including architecture, AI moderation fallback, reconnect replay, and what changes at 100,000 fans.

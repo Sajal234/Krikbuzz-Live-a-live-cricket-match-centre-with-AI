@@ -1,6 +1,17 @@
 import { z } from 'zod';
 
 const messageSchema = z.object({ text: z.string().trim().min(1).max(500) });
+const fallbackAbusePatterns = [
+  /\b(?:fuck(?:ing)?|shit|bitch|asshole|bastard)\b/i,
+  /\b(?:idiot|moron|stupid)\b/i,
+  /\b(?:i(?:'ll| will)|we(?:'ll| will))\s+(?:find|hurt|kill|attack)\s+(?:you|him|her|them)\b/i,
+  /\b(?:kill|hurt|attack)\s+(?:you|him|her|them|the umpire|the player)\b/i,
+];
+
+function fallbackModeration(text) {
+  const blocked = fallbackAbusePatterns.some((pattern) => pattern.test(text));
+  return { blocked, reason: blocked ? 'Local fallback detected clear abuse' : 'Local fallback allowed message' };
+}
 
 export function createChatService({ db, ai, broadcast = () => {}, now = Date.now }) {
   const windows = new Map();
@@ -18,8 +29,7 @@ export function createChatService({ db, ai, broadcast = () => {}, now = Date.now
     try {
       moderation = await ai.moderate(parsed.data.text);
     } catch {
-      windows.set(userId, (windows.get(userId) ?? []).filter((entry) => entry !== reservation));
-      return { status: 503, body: { error: 'Chat moderation is temporarily unavailable' } };
+      moderation = fallbackModeration(parsed.data.text);
     }
     if (moderation.blocked) {
       windows.set(userId, (windows.get(userId) ?? []).filter((entry) => entry !== reservation));

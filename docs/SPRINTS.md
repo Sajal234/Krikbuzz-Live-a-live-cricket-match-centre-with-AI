@@ -10,10 +10,10 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 | 3. Match and scoring | demo match, ball event model, legal-ball scoring, simulator, persisted sequence | scoring unit tests, simulator/integration checks, regression | Done; T20 innings/cycles and batter stats covered |
 | 4. Live delivery | Raw WebSocket `/ws`, one-second fan-out, reconnect replay from `since` | contract/reconnect integration tests; multi-client smoke/load check; regression | Implemented; 2-client tests pass; 50-client latency check pending |
 | 5. Predictions | lock on over start, one prediction/fan/over, scoring, leaderboard | lock/duplicate/scoring tests, regression | Done locally |
-| 6. Fan chat | persisted realtime chat, five messages per ten seconds, AI moderation / HTTP 422 | rate-limit/moderation/API tests, regression | Done locally; Gemini generation returns HTTP 503 |
+| 6. Fan chat | persisted realtime chat, five messages per ten seconds, AI moderation / HTTP 422 | rate-limit/moderation/API tests, regression | Implemented; provider-outage fallback in Sprint 11 |
 | 7. AI features | provider-neutral Gemini adapter, per-ball commentary, grounded Q&A/refusal | adapter mock tests, grounding/refusal tests, regression | Done locally; Gemini generation returns HTTP 503 |
 | 8. Product polish | responsive match-centre UI, accessibility/loading/empty/error states | browser/e2e checks, responsive smoke, full regression | Done locally |
-| 9. Bonus and scale | innings summary; one explicit bonus feature; optional Redis pub/sub only if core is done | live demo checks; scale/reconnect checks if G1 is attempted | Planned |
+| 9. Bonus and scale | innings summary; one explicit bonus feature; optional Redis pub/sub only if core is done | live demo checks; scale/reconnect checks if G1 is attempted | Offline PWA implemented; innings summary and 50-client validation remain |
 | 10. Submission | deployment, README/architecture/AI usage log, smoke checks and walkthrough prep | public repo and live URL work in clean browser; final test suite | Planned |
 
 ## Sprint log
@@ -82,13 +82,19 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 
 - Goal: only accept forecasts for an unopened over and keep the leaderboard visible as fan predictions and scores change.
 - Results: the API and UI now agree on the next open over; once an over starts, the form moves to the following over, and it closes for the final T20 over. Prediction and completed-over WebSocket events refresh the leaderboard without changing ball replay sequence. Added database-backed coverage for next-over submissions and realtime leaderboard events. Full regression passed (30 tests); lint and build passed.
-- Commit: pending.
+- Commit: `c91dbae`.
 
 ### Sprint 10: offline scorecard PWA
 
 - Goal: provide an installable app shell and make the last loaded match scorecard readable after a network loss.
 - Results: added a web app manifest, SVG app icon, service worker caching for the shell/assets, network-first caching for `GET /api/matches`, offline fallback to the saved match response, and an offline status label. The browser install prompt is shown where supported. Service-worker tests cover shell caching and offline scorecard fallback; full regression passed (32 tests); lint and production build passed. Manual offline browser verification remains pending.
-- Commit: pending.
+- Commit: `3f9efdb`.
+
+### Sprint 11: keep fan chat working during AI outages
+
+- Goal: allow ordinary fan messages to save and broadcast when Gemini moderation is unavailable while still blocking clear abuse.
+- Results: AI moderation remains the primary check; a small local rule fallback blocks explicit profanity, insults, and direct threats if the provider fails. Moderation timeout is 2 seconds, shorter than general generation. Full regression passed (34 tests); lint and build passed. Focused fallback tests passed, and a local authenticated API smoke test returned HTTP 201 and persisted a message in about 1.8 seconds. The fallback does not catch every semantic abuse case.
+- Commit: `dec9f53`.
 
 ### Data integrity follow-up: T20 innings and grounded scorer data
 

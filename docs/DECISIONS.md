@@ -15,3 +15,7 @@ Place Gemini and Claude behind the same app-owned interface and config. Do not l
 ## 2026-12-21: One backend instance first
 
 Start with one persistent backend service. This avoids Redis and duplicate simulator concerns while implementing the required 50-client test. Add Redis pub/sub only after core single-instance behavior passes and time remains.
+
+## 2026-12-26: Chat moderation outage fallback
+
+Try AI moderation first with a short timeout. If the provider is unavailable, use local rules to block clear profanity, insults, and direct threats so ordinary chat remains available. The fallback is deliberately small and does not replace semantic AI moderation; mention that limitation in the walkthrough.

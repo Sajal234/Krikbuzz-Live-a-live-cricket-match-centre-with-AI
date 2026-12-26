@@ -24,7 +24,11 @@ If two backend instances are added, a client may connect to either one. Persist 
 
 ## AI boundary
 
-Feature code calls a provider-neutral interface (commentary, answer, moderation, summary). Provider modules translate to Gemini or Claude request formats. Keys and provider SDKs remain in the backend. Each call receives only the data it needs. The live score path never awaits AI. Stored batter/bowler figures support deterministic top-scorer, dismissed-status, and most-wickets answers; Q&A fetches trusted facts first and declines unsupported questions. Model JSON/schema validation does not replace factual checks.
+Feature code calls a provider-neutral interface (commentary, answer, moderation, summary). Provider modules translate to Gemini or Claude request formats. Keys and provider SDKs remain in the backend. Each call receives only the data it needs. The live score path never awaits AI. Chat tries AI moderation first, then uses a small local fallback for explicit abuse when the provider is unavailable. Stored batter/bowler figures support deterministic top-scorer, dismissed-status, and most-wickets answers; Q&A fetches trusted facts first and declines unsupported questions. Model JSON/schema validation does not replace factual checks.
+
+## Offline client behavior
+
+The browser service worker caches the static app shell and the latest public `GET /api/matches` response. On network failure it serves that saved response so the scoreboard and player cards remain readable; live ball delivery, chat, predictions, and AI calls still require a connection.
 
 ## Contract preservation
 

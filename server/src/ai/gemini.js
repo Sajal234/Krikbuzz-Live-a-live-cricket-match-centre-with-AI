@@ -1,12 +1,12 @@
 export function createGeminiProvider({ apiKey, model = 'gemini-flash-latest', fetchImpl = fetch }) {
-  async function generateJson({ system, input, schema }) {
+  async function generateJson({ system, input, schema, timeoutMs = 5000 }) {
     if (!apiKey) throw new Error('Gemini API key is not configured');
     const response = await fetchImpl(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        signal: AbortSignal.timeout(5000),
+        signal: AbortSignal.timeout(timeoutMs),
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },
           contents: [{ role: 'user', parts: [{ text: input }] }],
@@ -25,6 +25,7 @@ export function createGeminiProvider({ apiKey, model = 'gemini-flash-latest', fe
     const result = await generateJson({
       system: 'Moderate a live cricket fan chat. Block only clear abuse, threats, slurs, or targeted harassment. Return only the requested JSON.',
       input: text,
+      timeoutMs: 2000,
       schema: {
         type: 'OBJECT',
         properties: { blocked: { type: 'BOOLEAN' }, reason: { type: 'STRING' } },
