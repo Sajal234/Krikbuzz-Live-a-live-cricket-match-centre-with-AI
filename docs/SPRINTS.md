@@ -94,7 +94,7 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 
 - Goal: allow ordinary fan messages to save and broadcast when Gemini moderation is unavailable while still blocking clear abuse.
 - Results: AI moderation remains the primary check; a small local rule fallback blocks explicit profanity, insults, and direct threats if the provider fails. Moderation timeout is 2 seconds, shorter than general generation. Full regression passed (34 tests); lint and build passed. Focused fallback tests passed, and a local authenticated API smoke test returned HTTP 201 and persisted a message in about 1.8 seconds. The fallback does not catch every semantic abuse case.
-- Commit: `dec9f53`.
+- Commit: `b1ceb9f`.
 
 ### Data integrity follow-up: T20 innings and grounded scorer data
 
