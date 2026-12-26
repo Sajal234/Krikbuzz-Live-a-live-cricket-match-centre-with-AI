@@ -31,6 +31,7 @@ async function publishBall(matchId, ball) {
 const server = createServer(createApp({
   db,
   jwtSecret: config.JWT_SECRET,
+  clientOrigins: config.CLIENT_ORIGINS,
   ai,
   broadcast: (matchId, event) => realtime?.broadcast(matchId, event),
   simulateMatch: async (matchId) => {

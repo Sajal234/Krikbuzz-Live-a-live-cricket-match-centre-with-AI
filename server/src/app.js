@@ -6,9 +6,20 @@ import { createChatService } from './chat.js';
 import { createAskService } from './ask.js';
 import { createInningsSummaryService } from './inningsSummary.js';
 
-export function createApp({ db, jwtSecret, ai, broadcast = () => {}, simulateMatch = async () => null } = {}) {
+export function createApp({ db, jwtSecret, ai, clientOrigins = [], broadcast = () => {}, simulateMatch = async () => null } = {}) {
   const app = express();
   app.disable('x-powered-by');
+  app.use((request, response, next) => {
+    const origin = request.get('origin');
+    if (origin && clientOrigins.includes(origin)) {
+      response.set('Access-Control-Allow-Origin', origin);
+      response.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+      response.set('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+      response.vary('Origin');
+    }
+    if (request.method === 'OPTIONS') return response.sendStatus(origin && clientOrigins.includes(origin) ? 204 : 403);
+    return next();
+  });
   app.use(express.json({ limit: '32kb' }));
 
   app.get('/api/health', (_request, response) => {

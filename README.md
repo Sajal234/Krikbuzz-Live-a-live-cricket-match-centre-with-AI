@@ -30,6 +30,14 @@ npm run dev
 
 The Vite client proxies `/api` and `/ws` to the API on `http://localhost:4000`.
 
+## Deploy
+
+The repository includes a Render Blueprint for the persistent Node API (`render.yaml`) and a Vercel configuration for the static client (`vercel.json`). Create the Render service first and provide `DATABASE_URL`, `GEMINI_API_KEY`, and `CLIENT_ORIGINS` when prompted. Set `CLIENT_ORIGINS` to the exact Vercel site origin, for example `https://krikbuzz-live.vercel.app` (no path or trailing slash). Render runs the idempotent database migration during build and starts the API with `npm start`.
+
+Then import the same repository into Vercel, set `VITE_API_URL` to the Render service URL (for example `https://krikbuzz-api.onrender.com`, without a trailing slash), and deploy. Once Vercel gives the final site URL, add that exact origin to Render's `CLIENT_ORIGINS` environment variable and redeploy the API. Verify `/api/health`, sign-up/login, balls, predictions, leaderboard, chat, Ask the match, summaries, and WebSocket reconnect from a private browser window.
+
+The current Render Blueprint uses its free plan. Render free services can sleep after 15 minutes without incoming traffic and may take about a minute to wake, so an always-on plan gives more dependable cold-start behavior. Vercel supports WebSockets in Functions now, but this app's API also owns a continuous demo simulator; keep the API on the persistent Node service and use Vercel for the static client.
+
 ## Install and offline scorecard
 
 The client is an installable PWA where the browser supports installation. After opening it online once, the service worker saves the app shell and latest match response. If the network drops, the page shows the saved scorecard and an offline status; live updates, chat, predictions, and AI requests need a connection. Use the browser's Install app menu (or Add to Home Screen on iOS) to install it.

@@ -50,6 +50,6 @@ Mobile-first live cricket centre with fan/admin auth; simulated always-live `dem
 1. Done: repeatable 50-client WebSocket delivery latency and reconnect/replay check; latest run measured 6 ms maximum post-publish latency, 50/50 recipients, and ordered reconnect replay.
 2. Done: G2 three-highlight innings summaries are calculated from persisted scorecard facts, optionally phrased by Gemini, checked for unsupported numbers and required player names, persisted once per innings, and shown live and after reload. If Gemini fails or returns ungrounded output, deterministic facts are used.
 3. Complete a manual offline-browser check for the PWA and confirm the installed app opens the cached match scorecard.
-4. Consider wicket push notifications or voice Ask the match as another bonus; the offline PWA and innings summary already provide bonus work.
-5. Deploy the persistent API and client, test auth and required routes in an incognito session, and keep the live link available through the contest window.
+4. Deployment configs, `npm start`, exact-origin API CORS, and Render/Vercel setup docs are prepared. Latest regression passed (43 tests, 0 skipped); lint and build passed. Create the actual Render and Vercel services, add the external database and model key in the host dashboards, set the final Vercel origin on Render, then run public-link checks.
+5. Complete a manual offline-browser check for the PWA and confirm the installed app opens the cached match scorecard.
 6. Prepare the 15–20 minute walkthrough, including architecture, AI moderation fallback, reconnect replay, and what changes at 100,000 fans.
