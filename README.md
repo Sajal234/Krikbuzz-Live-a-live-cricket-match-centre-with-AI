@@ -64,6 +64,10 @@ npm run dev
 
 Open <http://localhost:5173>. Vite proxies `/api` and `/ws` to the API at `http://localhost:4000`.
 
+## Test accounts
+
+There are no shared demo credentials. Create a fan account from the sign-up form; each fan account can make one prediction per over and join match chat. For multiple-fan testing, create accounts with separate email addresses and open them in separate browser profiles or private windows.
+
 ## Scripts
 
 | Command | Purpose |
