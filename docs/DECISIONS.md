@@ -31,3 +31,7 @@ Answer current batters, highest scorer, and top wicket-taker from the persisted 
 ## 2026-12-26: Gemini Flash-Lite default
 
 Configure `gemini-3.5-flash-lite` as the default after it returned a structured response with the participant's key. A live `gemini-3.8-flash` request returned HTTP 429, and later Flash-Lite calls returned HTTP 503, so provider availability remains an external limitation. Keep exact score and player-name answers independent from these calls.
+
+## 2026-12-27: Retry transient deploy-time migration deadlocks
+
+Render runs idempotent schema migrations while the existing service can still be processing live match traffic. PostgreSQL may detect a brief deadlock between DDL locks and an active simulator transaction. Retry only SQLSTATE `40P01` with bounded exponential backoff; fail immediately on other errors and after the retry limit. This keeps migrations safe and avoids masking persistent failures.

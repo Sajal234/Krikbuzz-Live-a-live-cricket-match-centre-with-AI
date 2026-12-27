@@ -188,6 +188,13 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 - Verification: full regression passed (48 tests, 0 skipped); lint and production build passed.
 - Commit: pending.
 
+### Sprint 27: retry transient Render migration deadlocks
+
+- Goal: prevent an active match transaction from causing an otherwise healthy deploy to fail during idempotent PostgreSQL migrations.
+- Results: added bounded exponential-backoff retries for PostgreSQL deadlock SQLSTATE `40P01` around each migration step. Other errors still fail immediately, and repeated deadlocks still fail after the configured attempt limit. Added unit coverage for retry, non-retry, and exhaustion behavior.
+- Verification: deadlock retry tests passed (3); full regression passed (51 tests, 0 skipped); lint and production build passed.
+- Commit: pending.
+
 ### Data integrity follow-up: T20 innings and grounded scorer data
 
 - Goal: stop the demo score at valid T20 innings boundaries and make top-scorer answers available from stored ball events.
