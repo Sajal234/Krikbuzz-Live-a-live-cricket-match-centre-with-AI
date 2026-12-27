@@ -32,11 +32,11 @@ The Vite client proxies `/api` and `/ws` to the API on `http://localhost:4000`.
 
 ## Deploy
 
-The Render Blueprint (`render.yaml`) builds the Vite client and serves it from the same Node web service as the API. Create one Render Blueprint service and provide `DATABASE_URL` and `GEMINI_API_KEY` when prompted. Render installs development dependencies for the client build, runs the idempotent database migration, and starts the app with `npm start`. The client uses same-origin `/api` and `/ws` paths; no `VITE_API_URL`, Vercel service, or cross-origin allowlist is needed.
+The Render Blueprint (`render.yaml`) builds the Vite client and serves it from the same Node web service as the API. Create one Render Blueprint service and provide `DATABASE_URL` and `GEMINI_API_KEY` when prompted. Render installs development dependencies for the client build, runs the idempotent database migration, and starts the app with `npm start`. The client uses same-origin `/api` and `/ws` paths, so a separate frontend host and cross-origin allowlist are not needed.
 
 After deploy, verify `/api/health`, sign-up/login, balls, predictions, leaderboard, chat, Ask the match, summaries, and WebSocket reconnect from a private browser window.
 
-The current Render Blueprint uses its free plan. Render free services can sleep after 15 minutes without incoming traffic and may take about a minute to wake, so an always-on plan gives more dependable cold-start behavior. Vercel supports WebSockets in Functions now, but this app's API also owns a continuous demo simulator; keep the API on the persistent Node service and use Vercel for the static client.
+The current Render Blueprint uses its free plan. Render free services can sleep after 15 minutes without incoming traffic and may take about a minute to wake, so an always-on plan gives more dependable cold-start behavior.
 
 ## Install and offline scorecard
 
