@@ -32,7 +32,7 @@ The Vite client proxies `/api` and `/ws` to the API on `http://localhost:4000`.
 
 ## Deploy
 
-The Render Blueprint (`render.yaml`) builds the Vite client and serves it from the same Node web service as the API. Create one Render Blueprint service and provide `DATABASE_URL` and `GEMINI_API_KEY` when prompted. Render builds the client, runs the idempotent database migration, and starts the app with `npm start`. The client uses same-origin `/api` and `/ws` paths; no `VITE_API_URL`, Vercel service, or cross-origin allowlist is needed.
+The Render Blueprint (`render.yaml`) builds the Vite client and serves it from the same Node web service as the API. Create one Render Blueprint service and provide `DATABASE_URL` and `GEMINI_API_KEY` when prompted. Render installs development dependencies for the client build, runs the idempotent database migration, and starts the app with `npm start`. The client uses same-origin `/api` and `/ws` paths; no `VITE_API_URL`, Vercel service, or cross-origin allowlist is needed.
 
 After deploy, verify `/api/health`, sign-up/login, balls, predictions, leaderboard, chat, Ask the match, summaries, and WebSocket reconnect from a private browser window.
 

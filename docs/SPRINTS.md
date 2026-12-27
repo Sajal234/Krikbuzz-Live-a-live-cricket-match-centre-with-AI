@@ -162,6 +162,12 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 - Results: Render now builds the client before migration/start. Express serves `dist/` and falls back to `index.html` for client routes only in production; local Vite development remains unchanged. Same-origin `/api` and `/ws` remove the need for a separate frontend host or CORS setup. Added a static-client/SPA fallback test. Full regression passed (47 tests, 0 skipped); lint and production build passed.
 - Commit: pending.
 
+### Sprint 23: include frontend build tooling on Render
+
+- Goal: fix the first Render Blueprint build, which skipped Vite because the host omitted dev dependencies.
+- Results: changed the Blueprint install command to `npm ci --include=dev`, so Vite is installed before `npm run build`; migration and start commands remain unchanged. Awaiting automatic Blueprint sync and hosted build result.
+- Commit: pending.
+
 ### Data integrity follow-up: T20 innings and grounded scorer data
 
 - Goal: stop the demo score at valid T20 innings boundaries and make top-scorer answers available from stored ball events.

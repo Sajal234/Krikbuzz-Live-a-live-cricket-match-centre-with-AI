@@ -3,7 +3,7 @@ services:
     name: krikbuzz-live
     runtime: node
     plan: free
-    buildCommand: npm ci && npm run build && npm run db:migrate
+    buildCommand: npm ci --include=dev && npm run build && npm run db:migrate
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:

@@ -16,7 +16,7 @@ Mobile-first live cricket centre with fan/admin auth; simulated always-live `dem
 - Backend: Node.js, Express, raw WebSocket (`ws`), JavaScript.
 - Database: PostgreSQL.
 - AI: provider adapter selected through configuration, initially Gemini; later Claude must be pluggable without rewriting app features. Keep provider keys server-side. No vector database/RAG is planned: match facts are structured SQL data. Retrieve exact stats first, then use the model for grounded phrasing/intent as needed.
-- Deployment target: one Render Node web service builds and serves the Vite client and API from the same origin. No separate Vercel service or cross-origin allowlist is needed. One backend instance first; Redis pub/sub only for G1 multi-instance scale. Production static serving is covered by an integration test.
+- Deployment target: one Render Node web service builds and serves the Vite client and API from the same origin. No separate Vercel service or cross-origin allowlist is needed. One backend instance first; Redis pub/sub only for G1 multi-instance scale. Production static serving is covered by an integration test. The first Render build failed because Vite devDependencies were omitted; Blueprint now uses `npm ci --include=dev` and is awaiting resync.
 
 ## Repo state
 
