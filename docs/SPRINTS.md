@@ -181,6 +181,13 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 - Verification: full regression passed (48 tests, 0 skipped); lint and production build passed.
 - Commit: pending.
 
+### Sprint 26: refresh leaderboard immediately and prevent stale HTTP responses
+
+- Goal: make newly submitted predictions visible without manual page refresh and reduce delay after socket reconnect.
+- Results: API fetches use `cache: no-store`, and API responses send `Cache-Control: no-store`. Leaderboard refreshes immediately when a WebSocket reconnects and falls back to a two-second refresh. Older overlapping requests cannot overwrite a newer leaderboard response. Added an API cache-header regression assertion.
+- Verification: full regression passed (48 tests, 0 skipped); lint and production build passed.
+- Commit: pending.
+
 ### Data integrity follow-up: T20 innings and grounded scorer data
 
 - Goal: stop the demo score at valid T20 innings boundaries and make top-scorer answers available from stored ball events.

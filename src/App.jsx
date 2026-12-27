@@ -10,6 +10,7 @@ const savedUser = () => {
 async function api(path, { token, ...options } = {}) {
   const response = await fetch(`${API}${path}`, {
     ...options,
+    cache: 'no-store',
     headers: {
       ...(options.body ? { 'Content-Type': 'application/json' } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -50,6 +51,7 @@ function App() {
   const [leaderboardLoading, setLeaderboardLoading] = useState(false)
   const sequence = useRef(0)
   const matchSequence = useRef(0)
+  const leaderboardRequest = useRef(0)
   const chatEnd = useRef(null)
 
   useEffect(() => {
@@ -97,14 +99,15 @@ function App() {
 
   const loadLeaderboard = useCallback(async (matchId) => {
     if (!matchId) return
+    const requestId = ++leaderboardRequest.current
     setLeaderboardLoading(true)
     try {
       const data = await api(`/api/matches/${matchId}/leaderboard`)
-      setLeaderboard(data.leaderboard)
+      if (requestId === leaderboardRequest.current) setLeaderboard(data.leaderboard)
     } catch (err) {
-      setNotice(err.message)
+      if (requestId === leaderboardRequest.current) setNotice(err.message)
     } finally {
-      setLeaderboardLoading(false)
+      if (requestId === leaderboardRequest.current) setLeaderboardLoading(false)
     }
   }, [])
 
@@ -112,7 +115,7 @@ function App() {
     if (!match?.id) return undefined
     // WebSocket events provide immediate updates; polling recovers if a client
     // misses an event while reconnecting or the socket drops briefly.
-    const refreshId = window.setInterval(() => loadLeaderboard(match.id), 5000)
+    const refreshId = window.setInterval(() => loadLeaderboard(match.id), 2000)
     return () => window.clearInterval(refreshId)
   }, [loadLeaderboard, match?.id])
 
@@ -179,7 +182,11 @@ function App() {
       const wsScheme = base.protocol === 'https:' ? 'wss:' : 'ws:'
       const url = `${wsScheme}//${base.host}/ws?matchId=${encodeURIComponent(match.id)}&since=${sequence.current}`
       socket = new WebSocket(url)
-      socket.onopen = () => { retry = 500; setConnection('live') }
+      socket.onopen = () => {
+        retry = 500
+        setConnection('live')
+        loadLeaderboard(match.id)
+      }
       socket.onmessage = (event) => {
         try { applyEvent(JSON.parse(event.data)) } catch { /* Ignore malformed socket messages. */ }
       }

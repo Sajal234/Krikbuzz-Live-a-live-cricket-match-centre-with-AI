@@ -24,6 +24,10 @@ export function createApp({ db, jwtSecret, ai, clientOrigins = [], broadcast = (
     return next();
   });
   app.use(express.json({ limit: '32kb' }));
+  app.use('/api', (_request, response, next) => {
+    response.set('Cache-Control', 'no-store');
+    next();
+  });
 
   app.get('/api/health', (_request, response) => {
     response.json({ status: 'ok' });

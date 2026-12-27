@@ -12,6 +12,7 @@ describe('GET /api/health', () => {
 
     assert.equal(response.status, 200);
     assert.deepEqual(response.body, { status: 'ok' });
+    assert.equal(response.headers['cache-control'], 'no-store');
   });
 
   it('allows only configured browser origins through the API CORS boundary', async () => {
