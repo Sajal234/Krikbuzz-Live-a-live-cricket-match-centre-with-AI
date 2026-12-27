@@ -66,3 +66,10 @@ Mobile-first live cricket centre with fan/admin auth; simulated always-live `dem
 - Found the local commentary visibility problem: the service worker used cache-first responses for Vite development modules, so localhost could keep showing a stale React bundle after edits.
 - Development startup now unregisters the local worker and deletes only `krikbuzz-*` browser caches. The worker bypasses cache for Vite on port 5173; the shell cache version is bumped, and the HTML entry has a cache-busting query. Production app-shell/offline caching remains enabled.
 - Vite serves the new entry URL; focused service-worker tests passed (3), lint and production build passed. The full regression had passed immediately before the final cache-version/query adjustment (47 tests, 0 skipped).
+
+## Latest leaderboard and PWA discoverability update
+
+- Leaderboard still refreshes immediately on prediction and WebSocket events; the client now also polls every five seconds so it recovers if a realtime event is missed during reconnect.
+- The header always shows a PWA/offline action. Supported native install prompts open directly; otherwise it explains Chrome/Edge and iOS Safari install steps and what data is available offline.
+- Existing PWA behavior caches the app shell and latest `/api/matches` scorecard after an online visit. The manual installed/offline browser check remains outstanding and must be run against the deployed HTTPS site.
+- Latest regression: 47 tests passed, 0 failed; lint and production build passed.

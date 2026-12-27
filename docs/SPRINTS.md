@@ -168,6 +168,12 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 - Results: changed the Blueprint install command to `npm ci --include=dev`, so Vite is installed before `npm run build`; migration and start commands remain unchanged. Awaiting automatic Blueprint sync and hosted build result.
 - Commit: pending.
 
+### Sprint 24: resilient leaderboard and visible PWA entry point
+
+- Goal: recover leaderboard updates when a WebSocket event is missed and make install/offline scorecard support discoverable across browsers.
+- Results: added a five-second leaderboard refresh as a recovery path alongside immediate WebSocket refreshes. Added a visible PWA/offline button with install guidance for Chrome, Edge, and iOS Safari; browsers that expose the native install prompt still launch it directly. The help explains that the latest scorecard is cached after opening online and live actions need a connection. Full regression passed (47 tests, 0 skipped); lint and production build passed.
+- Commit: pending.
+
 ### Data integrity follow-up: T20 innings and grounded scorer data
 
 - Goal: stop the demo score at valid T20 innings boundaries and make top-scorer answers available from stored ball events.

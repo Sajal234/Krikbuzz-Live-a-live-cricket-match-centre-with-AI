@@ -35,6 +35,7 @@ function App() {
   const [connection, setConnection] = useState('connecting')
   const [online, setOnline] = useState(navigator.onLine)
   const [installPrompt, setInstallPrompt] = useState(null)
+  const [pwaHelpOpen, setPwaHelpOpen] = useState(false)
   const [lastSeq, setLastSeq] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -72,9 +73,13 @@ function App() {
   }, [])
 
   async function installApp() {
-    if (!installPrompt) return
-    await installPrompt.prompt()
-    setInstallPrompt(null)
+    if (installPrompt) {
+      await installPrompt.prompt()
+      setInstallPrompt(null)
+      setPwaHelpOpen(false)
+      return
+    }
+    setPwaHelpOpen((open) => !open)
   }
 
   const loadMatches = useCallback(async () => {
@@ -102,6 +107,14 @@ function App() {
       setLeaderboardLoading(false)
     }
   }, [])
+
+  useEffect(() => {
+    if (!match?.id) return undefined
+    // WebSocket events provide immediate updates; polling recovers if a client
+    // misses an event while reconnecting or the socket drops briefly.
+    const refreshId = window.setInterval(() => loadLeaderboard(match.id), 5000)
+    return () => window.clearInterval(refreshId)
+  }, [loadLeaderboard, match?.id])
 
   useEffect(() => {
     let active = true
@@ -273,11 +286,17 @@ function App() {
         <div className="top-actions">
           <span className={`connection ${connection}`}><i />{connection === 'live' ? 'LIVE' : 'RECONNECTING'}</span>
           {!online && <span className="offline-indicator" role="status" title="Showing the last saved match scorecard">OFFLINE</span>}
-          {online && installPrompt && <button className="install-app" onClick={installApp}>Install app</button>}
+          <button className="install-app" onClick={installApp}>{installPrompt ? 'Install app' : 'PWA / offline'}</button>
           {user ? <button className="user-chip" onClick={logout} title="Log out">{user.name || user.email}<span>↗</span></button>
             : <button className="sign-in" onClick={() => { setAuthMode('login'); setAuthOpen(true) }}>Sign in <span>↗</span></button>}
         </div>
       </header>
+
+      {pwaHelpOpen && <section className="pwa-help" aria-label="Install and offline scorecard help">
+        <div><strong>Krikbuzz works as an offline scorecard.</strong><p>Open the match while online once so your browser can save the app and latest scorecard. Live updates, chat, predictions, and Ask the match need a connection.</p>
+          <p><b>Chrome / Edge:</b> use the install icon in the address bar or the browser menu and choose “Install app”. <b>iPhone / iPad:</b> tap Share, then “Add to Home Screen”.</p></div>
+        <button onClick={() => setPwaHelpOpen(false)} aria-label="Close PWA help">×</button>
+      </section>}
 
       <div className="content-wrap" id="top">
         <section className="intro-row">
