@@ -174,6 +174,13 @@ Every sprint ends with a focused commit after lint, relevant unit/integration te
 - Results: added a five-second leaderboard refresh as a recovery path alongside immediate WebSocket refreshes. Added a visible PWA/offline button with install guidance for Chrome, Edge, and iOS Safari; browsers that expose the native install prompt still launch it directly. The help explains that the latest scorecard is cached after opening online and live actions need a connection. Full regression passed (47 tests, 0 skipped); lint and production build passed.
 - Commit: pending.
 
+### Sprint 25: prevent stale leaderboard cache
+
+- Goal: ensure every fan sees newly accepted predictions and updated points even when their browser has an active service worker.
+- Results: found that the service worker cached the leaderboard API on its first read, so a cached empty response hid later predictions. All same-origin API routes except the intentionally network-first, offline-cached match scorecard now bypass the shell cache. Bumped the shell cache version so installed clients discard old API responses. Added a regression test that seeds an empty cached leaderboard and confirms subsequent reads fetch fresh entries.
+- Verification: full regression passed (48 tests, 0 skipped); lint and production build passed.
+- Commit: pending.
+
 ### Data integrity follow-up: T20 innings and grounded scorer data
 
 - Goal: stop the demo score at valid T20 innings boundaries and make top-scorer answers available from stored ball events.

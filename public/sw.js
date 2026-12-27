@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'krikbuzz-shell-v2'
+const SHELL_CACHE = 'krikbuzz-shell-v3'
 const SCORE_CACHE = 'krikbuzz-score-v1'
 const APP_FILES = ['/', '/index.html', '/manifest.webmanifest', '/pwa-icon.svg', '/favicon.svg']
 
@@ -41,6 +41,13 @@ self.addEventListener('fetch', (event) => {
         })
       }
     })())
+    return
+  }
+
+  // Only the match response is an offline API snapshot. Live endpoints such
+  // as leaderboard, balls, chat, and predictions must always reach the server.
+  if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) {
+    event.respondWith(fetch(request))
     return
   }
 

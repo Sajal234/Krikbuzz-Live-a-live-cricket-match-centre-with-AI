@@ -73,7 +73,7 @@ describe('offline scorecard service worker', () => {
     await worker.dispatch('fetch', event);
     const response = await event.response;
     assert.deepEqual((await response.json()).matches.map((match) => match.id), ['demo']);
-    assert.deepEqual(await worker.caches.keys(), ['krikbuzz-shell-v2', 'krikbuzz-score-v1']);
+    assert.deepEqual(await worker.caches.keys(), ['krikbuzz-shell-v3', 'krikbuzz-score-v1']);
   });
 
   it('returns the last saved match response when the network is offline', async () => {
@@ -96,10 +96,35 @@ describe('offline scorecard service worker', () => {
     assert.deepEqual((await response.json()).matches.map((match) => match.id), ['demo']);
   });
 
+  it('never serves a cached stale leaderboard after new predictions', async () => {
+    const worker = makeServiceWorker();
+    await worker.dispatch('install', lifecycleEvent());
+    const cache = await worker.caches.open('krikbuzz-shell-v3');
+    await cache.put('https://krikbuzz.test/api/matches/demo/leaderboard', new Response(JSON.stringify({ leaderboard: [] })));
+    let fetchCount = 0;
+    worker.setFetch(async () => {
+      fetchCount += 1;
+      return new Response(JSON.stringify({ leaderboard: [{ userId: `user-${fetchCount}`, points: 0 }] }), {
+        headers: { 'Content-Type': 'application/json' },
+      });
+    });
+
+    for (let index = 1; index <= 2; index += 1) {
+      const event = {
+        request: new Request('https://krikbuzz.test/api/matches/demo/leaderboard'),
+        respondWith(promise) { this.response = promise; },
+      };
+      await worker.dispatch('fetch', event);
+      const data = await (await event.response).json();
+      assert.equal(data.leaderboard[0].userId, `user-${index}`);
+    }
+    assert.equal(fetchCount, 2);
+  });
+
   it('uses Vite network files directly instead of stale PWA cache in development', async () => {
     const worker = makeServiceWorker({ origin: 'http://localhost:5173', hostname: 'localhost', port: '5173' });
     await worker.dispatch('install', lifecycleEvent());
-    const cache = await worker.caches.open('krikbuzz-shell-v2');
+    const cache = await worker.caches.open('krikbuzz-shell-v3');
     await cache.put('http://localhost:5173/src/App.jsx', new Response('stale module'));
     worker.setFetch(async () => new Response('fresh module'));
 
